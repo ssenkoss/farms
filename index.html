@@ -5,123 +5,90 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Фермы клана — Minecraft</title>
 <style>
-  :root {
-    --bg: #121512; --panel: #1b201b; --panel-2: #242b24; --border: #333e33;
-    --text: #e6ede6; --note-text: #cdd8cd; --muted: #93a393;
-    --green: #4caf50; --green-hover: #43a047; --crit: #ef5350;
-    --med: #ffb74d; --low: #64b5f6; --hover-btn: #2c352c; --hover-border: #556855;
-  }
-  body.light-theme {
-    --bg: #f1f4f1; --panel: #ffffff; --panel-2: #e6ece6; --border: #cbd5cb;
-    --text: #182018; --note-text: #2c382c; --muted: #586958;
-    --green: #2e7d32; --green-hover: #1b5e20; --crit: #d32f2f;
-    --med: #e65100; --low: #1565c0; --hover-btn: #dce4dc; --hover-border: #9eb09e;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; transition: .2s; }
-  header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
-  .title-wrap h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 8px; }
-  .status-line { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .header-actions, .stats, .card-foot-actions, .pass-row, .preview-strip, .note-thumbs, .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-
-  button { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: .15s; }
-  button:hover { border-color: var(--hover-border); background: var(--hover-btn); }
-  button.primary { background: var(--green); border-color: var(--green); color: #fff; }
-  button.primary:hover { background: var(--green-hover); }
-  .sm-btn { padding: 5px 9px; font-size: 12px; }
-  button.edit-btn { color: var(--low); border-color: rgba(100,181,246,.45); }
-  button.edit-btn:hover { background: rgba(100,181,246,.15); }
-  button.report-btn { color: var(--med); border-color: rgba(255,183,77,.45); }
-  button.report-btn:hover { background: rgba(255,183,77,.15); }
-  button.danger { color: var(--crit); border-color: rgba(239,83,80,.4); }
-  button.danger:hover { background: rgba(239,83,80,.15); }
-
-  .dots-wrap { position: relative; }
-  .dots-btn { padding: 8px 11px; font-size: 16px; line-height: 1; font-weight: 700; }
-  .dots-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 6px; min-width: 195px; display: none; flex-direction: column; gap: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.35); z-index: 60; }
-  .dots-menu.open { display: flex; }
-  .dots-menu button { width: 100%; text-align: left; padding: 7px 10px; font-size: 12.5px; border: none; background: transparent; }
-  .dots-menu button:hover { background: var(--panel-2); }
-
-  .container { max-width: 1150px; margin: 0 auto; padding: 20px 24px 60px; }
-  .stats { margin-bottom: 16px; gap: 12px; }
-  .stat-pill { background: var(--panel); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; font-size: 13px; color: var(--muted); }
-  .stat-pill b { color: var(--text); }
-  .stat-pill.crit b { color: var(--crit); }
-
-  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-  @media (max-width: 720px) { .filters, .row-2, .row-3 { grid-template-columns: 1fr; } }
-
-  input, select, textarea { width: 100%; background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 6px; font-size: 13px; font-family: inherit; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; transition: .2s; }
-  .card.broken { border-color: var(--crit); box-shadow: 0 0 0 1px rgba(239,83,80,.35), 0 8px 24px rgba(239,83,80,.14); }
-
-  .broken-banner { background: rgba(239,83,80,.16); border-bottom: 1px solid rgba(239,83,80,.45); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .broken-left { display: flex; align-items: center; gap: 9px; }
-  .excl-icon { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--crit); color: #fff; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; animation: pulse 1.8s infinite; }
-  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-  .broken-info { font-size: 12px; color: var(--crit); line-height: 1.3; }
-  .broken-info b { color: var(--text); display: block; font-size: 12.5px; }
-  .fix-btn { flex-shrink: 0; background: rgba(76,175,80,.2); border: 1px solid rgba(76,175,80,.55); color: var(--green); padding: 4px 8px; font-size: 11px; border-radius: 5px; font-weight: 600; }
-  .fix-btn:hover { background: var(--green); color: #fff; }
-
-  .card-cover { width: 100%; height: 175px; object-fit: cover; display: block; background: #0d100d; border-bottom: 1px solid var(--border); cursor: zoom-in; }
-  .card-body { padding: 15px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-  .card-top, .info-row, .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .type-badge { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; background: var(--panel-2); border: 1px solid var(--border); padding: 3px 8px; border-radius: 4px; color: var(--muted); }
-  .prio-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
-  .prio-crit { background: rgba(239,83,80,.16); color: var(--crit); border: 1px solid rgba(239,83,80,.4); }
-  .prio-med  { background: rgba(255,183,77,.16); color: var(--med); border: 1px solid rgba(255,183,77,.4); }
-  .prio-low  { background: rgba(100,181,246,.16); color: var(--low); border: 1px solid rgba(100,181,246,.4); }
-
-  .card h3 { margin: 6px 0 0; font-size: 17px; }
-  .info-row { background: var(--panel-2); padding: 7px 10px; border-radius: 6px; font-size: 13px; }
-  .coords { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
-  .copy-btn { padding: 3px 8px; font-size: 11px; }
-  .note { font-size: 13px; color: var(--note-text); background: rgba(128,128,128,.06); border-left: 2px solid var(--border); padding: 6px 10px; border-radius: 0 4px 4px 0; white-space: pre-wrap; }
-
-  .report-box { background: rgba(239,83,80,.08); border: 1px solid rgba(239,83,80,.35); border-radius: 6px; padding: 8px 10px; font-size: 12.5px; }
-  .report-box-title { font-weight: 600; color: var(--crit); margin-bottom: 4px; font-size: 12px; }
-  .report-item { border-top: 1px dashed rgba(239,83,80,.25); padding-top: 4px; margin-top: 4px; white-space: pre-wrap; }
-  .report-item:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
-
-  .note-thumb { width: 64px; height: 48px; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); cursor: zoom-in; transition: .15s; }
-  .note-thumb:hover { border-color: var(--green); transform: scale(1.03); }
-  .card-foot { padding: 10px 15px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); flex-wrap: wrap; }
-  .card-foot-actions { gap: 5px; }
-
-  .modal-backdrop, .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
-  .modal-backdrop.open, .lightbox.open { display: flex; }
-  .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; padding: 20px; }
-  .modal.modal-sm { max-width: 390px; }
-  .modal h2 { margin: 0 0 14px; font-size: 18px; }
-  .section-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 14px; }
-  .section-box h3 { margin: 0 0 8px; font-size: 14px; color: var(--text); }
-  .form-group { margin-bottom: 10px; }
-  .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  .pass-row input { flex: 1; }
-  .pass-eye { padding: 0 12px; font-size: 15px; }
-  .auth-err { color: var(--crit); font-size: 12px; margin-top: 6px; min-height: 16px; }
-
-  .file-box { display: block; background: var(--panel-2); border: 1px dashed #4a5a4a; border-radius: 6px; padding: 12px; font-size: 12px; transition: .15s; cursor: pointer; }
-  .file-box.dragover { border-color: var(--green); background: rgba(76,175,80,.12); }
-  .file-box input[type="file"] { display: none; }
-  .preview-strip { margin-top: 8px; }
-  .preview-item { position: relative; width: 82px; height: 60px; }
-  .preview-item img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; border: 1px solid var(--border); background: #000; }
-  .preview-del { position: absolute; top: -6px; right: -6px; background: var(--crit); color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; padding: 0; font-size: 12px; line-height: 20px; text-align: center; }
-  .modal-actions { justify-content: flex-end; margin-top: 14px; }
-  .empty { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--muted); background: var(--panel); border: 1px dashed var(--border); border-radius: 10px; }
-  .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-  .code-example { background: var(--panel); border: 1px solid var(--border); padding: 8px 10px; border-radius: 6px; font-family: monospace; font-size: 11.5px; margin-bottom: 10px; white-space: pre-wrap; word-break: break-word; }
-
-  .lightbox { z-index: 100; background: rgba(0,0,0,.88); cursor: zoom-out; }
-  .lightbox img { max-width: 95vw; max-height: 92vh; border-radius: 8px; border: 1px solid var(--border); }
+  :root{--bg:#121512;--panel:#1b201b;--panel-2:#242b24;--border:#333e33;--text:#e6ede6;--note-text:#cdd8cd;--muted:#93a393;--green:#4caf50;--green-hover:#43a047;--crit:#ef5350;--med:#ffb74d;--low:#64b5f6;--hover-btn:#2c352c;--hover-border:#556855}
+  body.light-theme{--bg:#f1f4f1;--panel:#ffffff;--panel-2:#e6ece6;--border:#cbd5cb;--text:#182018;--note-text:#2c382c;--muted:#586958;--green:#2e7d32;--green-hover:#1b5e20;--crit:#d32f2f;--med:#e65100;--low:#1565c0;--hover-btn:#dce4dc;--hover-border:#9eb09e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;transition:.2s}
+  header{background:var(--panel);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .title-wrap h1{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}
+  .status-line{font-size:12px;color:var(--muted);margin-top:2px}
+  .header-actions,.stats,.card-foot-actions,.pass-row,.preview-strip,.note-thumbs,.modal-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{background:var(--panel-2);color:var(--text);border:1px solid var(--border);padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;transition:.15s}
+  button:hover{border-color:var(--hover-border);background:var(--hover-btn)}
+  button.primary{background:var(--green);border-color:var(--green);color:#fff}
+  button.primary:hover{background:var(--green-hover)}
+  .sm-btn{padding:5px 9px;font-size:12px}
+  button.edit-btn{color:var(--low);border-color:rgba(100,181,246,.45)}
+  button.report-btn{color:var(--med);border-color:rgba(255,183,77,.45)}
+  button.danger{color:var(--crit);border-color:rgba(239,83,80,.4)}
+  .dots-wrap{position:relative}
+  .dots-btn{padding:8px 11px;font-size:16px;line-height:1;font-weight:700}
+  .dots-menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:6px;min-width:195px;display:none;flex-direction:column;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:60}
+  .dots-menu.open{display:flex}
+  .dots-menu button{width:100%;text-align:left;padding:7px 10px;font-size:12.5px;border:none;background:transparent}
+  .dots-menu button:hover{background:var(--panel-2)}
+  .container{max-width:1150px;margin:0 auto;padding:20px 24px 60px}
+  .stats{margin-bottom:16px;gap:12px}
+  .stat-pill{background:var(--panel);border:1px solid var(--border);padding:8px 14px;border-radius:8px;font-size:13px;color:var(--muted)}
+  .stat-pill b{color:var(--text)}
+  .stat-pill.crit b{color:var(--crit)}
+  .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:20px}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  @media(max-width:720px){.filters,.row-2,.row-3{grid-template-columns:1fr}}
+  input,select,textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:9px 12px;border-radius:6px;font-size:13px;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+  .card.broken{border-color:var(--crit);box-shadow:0 0 0 1px rgba(239,83,80,.35)}
+  .broken-banner{background:rgba(239,83,80,.16);border-bottom:1px solid rgba(239,83,80,.45);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .broken-left{display:flex;align-items:center;gap:9px}
+  .excl-icon{flex-shrink:0;width:24px;height:24px;border-radius:50%;background:var(--crit);color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center}
+  .broken-info{font-size:12px;color:var(--crit);line-height:1.3}
+  .broken-info b{color:var(--text);display:block;font-size:12.5px}
+  .fix-btn{flex-shrink:0;background:rgba(76,175,80,.2);border:1px solid rgba(76,175,80,.55);color:var(--green);padding:4px 8px;font-size:11px;border-radius:5px;font-weight:600}
+  .card-cover{width:100%;height:175px;object-fit:cover;display:block;background:#0d100d;border-bottom:1px solid var(--border);cursor:zoom-in}
+  .card-body{padding:15px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .card-top,.info-row,.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .type-badge{font-size:11px;text-transform:uppercase;background:var(--panel-2);border:1px solid var(--border);padding:3px 8px;border-radius:4px;color:var(--muted)}
+  .prio-badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px}
+  .prio-crit{background:rgba(239,83,80,.16);color:var(--crit);border:1px solid rgba(239,83,80,.4)}
+  .prio-med{background:rgba(255,183,77,.16);color:var(--med);border:1px solid rgba(255,183,77,.4)}
+  .prio-low{background:rgba(100,181,246,.16);color:var(--low);border:1px solid rgba(100,181,246,.4)}
+  .card h3{margin:6px 0 0;font-size:17px}
+  .info-row{background:var(--panel-2);padding:7px 10px;border-radius:6px;font-size:13px}
+  .coords{font-family:monospace;font-size:12.5px}
+  .copy-btn{padding:3px 8px;font-size:11px}
+  .note{font-size:13px;color:var(--note-text);background:rgba(128,128,128,.06);border-left:2px solid var(--border);padding:6px 10px;white-space:pre-wrap}
+  .report-box{background:rgba(239,83,80,.08);border:1px solid rgba(239,83,80,.35);border-radius:6px;padding:8px 10px;font-size:12.5px}
+  .report-box-title{font-weight:600;color:var(--crit);margin-bottom:4px;font-size:12px}
+  .report-item{border-top:1px dashed rgba(239,83,80,.25);padding-top:4px;margin-top:4px;white-space:pre-wrap}
+  .report-item:first-of-type{border-top:none;padding-top:0;margin-top:0}
+  .note-thumb{width:64px;height:48px;object-fit:cover;border-radius:5px;border:1px solid var(--border);cursor:zoom-in}
+  .card-foot{padding:10px 15px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .modal-backdrop,.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+  .modal-backdrop.open,.lightbox.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--border);border-radius:10px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;padding:20px}
+  .modal.modal-sm{max-width:390px}
+  .modal h2{margin:0 0 14px;font-size:18px}
+  .section-box{background:var(--panel-2);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:14px}
+  .section-box h3{margin:0 0 8px;font-size:14px}
+  .form-group{margin-bottom:10px}
+  .form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .pass-row input{flex:1}
+  .auth-err{color:var(--crit);font-size:12px;margin-top:6px;min-height:16px}
+  .file-box{display:block;background:var(--panel-2);border:1px dashed #4a5a4a;border-radius:6px;padding:12px;font-size:12px;cursor:pointer}
+  .file-box input[type="file"]{display:none}
+  .preview-strip{margin-top:8px}
+  .preview-item{position:relative;width:82px;height:60px}
+  .preview-item img{width:100%;height:100%;object-fit:cover;border-radius:5px;border:1px solid var(--border)}
+  .preview-del{position:absolute;top:-6px;right:-6px;background:var(--crit);color:#fff;border:none;border-radius:50%;width:20px;height:20px;padding:0;font-size:12px}
+  .modal-actions{justify-content:flex-end;margin-top:14px}
+  .empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);background:var(--panel);border:1px dashed var(--border);border-radius:10px}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .code-example{background:var(--panel);border:1px solid var(--border);padding:8px 10px;border-radius:6px;font-family:monospace;font-size:11.5px;margin-bottom:10px;white-space:pre-wrap}
+  .lightbox{z-index:100;background:rgba(0,0,0,.88);cursor:zoom-out}
+  .lightbox img{max-width:95vw;max-height:92vh;border-radius:8px}
 </style>
 </head>
 <body>
@@ -132,9 +99,10 @@
     <div class="status-line" id="syncStatus">Загрузка...</div>
   </div>
   <div class="header-actions">
+    <button type="button" id="passStatusBtn" onclick="openQuickPassModal()">🔑 ВВЕСТИ ПАРОЛЬ</button>
     <button type="button" class="primary" onclick="openAddModal()">+ Добавить ферму</button>
     <div class="dots-wrap" id="dotsWrap">
-      <button type="button" class="dots-btn" onclick="toggleDots(event)" title="Дополнительно">⋮</button>
+      <button type="button" class="dots-btn" onclick="toggleDots(event)">⋮</button>
       <div class="dots-menu" id="dotsMenu">
         <button type="button" onclick="toggleTheme()">🌗 Сменить тему</button>
         <button type="button" onclick="openSonyaModal()">📥 Для Сони</button>
@@ -147,87 +115,67 @@
 <div class="container">
   <div class="stats">
     <div class="stat-pill">Всего ферм: <b id="statTotal">0</b></div>
-    <div class="stat-pill crit">Сломано (репорты): <b id="statBroken">0</b></div>
-    <div class="stat-pill crit">Хрупких (крит. риск): <b id="statCrit">0</b></div>
+    <div class="stat-pill crit">Сломано: <b id="statBroken">0</b></div>
+    <div class="stat-pill crit">Хрупких: <b id="statCrit">0</b></div>
   </div>
-
   <div class="filters">
     <input type="text" id="searchInput" placeholder="Поиск по названию, координатам, автору или примечанию..." oninput="render()">
     <select id="typeFilter" onchange="render()"></select>
     <select id="prioFilter" onchange="render()">
       <option value="">Любой статус / риск</option>
-      <option value="broken">❗ Сломаны (есть репорт)</option>
-      <option value="crit">🔴 Критичный риск (ломается от дыхания)</option>
-      <option value="med">🟡 Средний риск (бывают сбои)</option>
-      <option value="low">🔵 Низкий риск (надёжная)</option>
+      <option value="broken">❗ Сломаны</option>
+      <option value="crit">🔴 Критичный риск</option>
+      <option value="med">🟡 Средний риск</option>
+      <option value="low">🔵 Низкий риск</option>
     </select>
   </div>
-
   <div class="grid" id="farmsGrid"></div>
 </div>
 
 <div class="modal-backdrop" id="authModal" style="z-index:80;">
   <div class="modal modal-sm">
-    <h2 id="authTitle">🔒 Подтверждение доступа</h2>
+    <h2 id="authTitle">🔒 Ввод пароля</h2>
     <p class="hint" id="authDesc" style="margin:0 0 10px;"></p>
     <div class="form-group">
       <div class="pass-row">
-        <input type="password" id="authPassInput" placeholder="Пароль..." onkeydown="if(event.key==='Enter') confirmAuth()">
-        <button type="button" class="pass-eye" onclick="toggleEye()">👁</button>
+        <input type="password" id="authPassInput" placeholder="Введите ваш код..." onkeydown="if(event.key==='Enter') confirmAuth()">
+        <button type="button" onclick="toggleEye()">👁</button>
       </div>
       <div class="auth-err" id="authErr"></div>
     </div>
     <div class="modal-actions">
       <button type="button" onclick="closeModal('authModal')">Отмена</button>
-      <button type="button" class="primary" onclick="confirmAuth()">Подтвердить</button>
+      <button type="button" class="primary" onclick="confirmAuth()">Сохранить и войти</button>
     </div>
   </div>
 </div>
 
-<!-- Объединённое меню «Для Сони» + управление паролями -->
 <div class="modal-backdrop" id="sonyaModal">
   <div class="modal">
     <h2>📥 Для Сони — Вставка кодом и пароли</h2>
-
     <div class="section-box">
       <h3>1. Быстрое добавление ферм кодом</h3>
-      <p class="hint" style="margin-top:0;">Вставьте код фермы (можно несколько строк подряд):</p>
-      <div class="code-example">Формат: Название@Ресы/ч@X Y Z@Мир@Тип@Риск@Автор@Описание
-Пример: Физер розы@17к/ч@-1015 64 5771@Верхний мир@Еда / Растения@крит@parolb@Кидать зелья раз в 2 мин 50 сек</div>
+      <div class="code-example">Название@Ресы/ч@X Y Z@Мир@Тип@Риск@Автор@Описание</div>
       <div class="form-group" style="margin-bottom:8px;">
-        <textarea id="sonyaCodeInput" rows="4" placeholder="Физер розы@17к/ч@-1015 64 5771@Верхний мир@Еда / Растения@крит@parolb@Описание..."></textarea>
+        <textarea id="sonyaCodeInput" rows="3" placeholder="Физер розы@17к/ч@-1015 64 5771@Верхний мир@Еда / Растения@крит@Ник@Описание..."></textarea>
       </div>
-      <div style="display:flex; justify-content:flex-end;">
+      <div style="display:flex;justify-content:flex-end;">
         <button type="button" class="primary" onclick="importSonyaCode()">+ Добавить по коду</button>
       </div>
     </div>
-
     <div class="section-box" style="margin-bottom:0;">
-      <h3>2. Настройка всех паролей сайта (для всего клана)</h3>
-      <p class="hint" style="margin-top:0; margin-bottom:10px;">Сохраняются в общую базу GitHub — начнут действовать сразу у всех участников клана.</p>
+      <h3>2. Настройка паролей (пустое поле = без пароля)</h3>
       <div class="row-3">
-        <div class="form-group">
-          <label>Создание ферм</label>
-          <input type="text" id="pCreateInput" placeholder="ROME">
-        </div>
-        <div class="form-group">
-          <label>Редакт / Удаление / Репорты</label>
-          <input type="text" id="pAdminInput" placeholder="ROMEFARMS">
-        </div>
-        <div class="form-group">
-          <label>Вход в Облако / Для Сони</label>
-          <input type="text" id="pCloudInput" placeholder="ROMES0fa">
-        </div>
+        <div class="form-group"><label>Создание ферм</label><input type="text" id="pCreateInput" placeholder="Без пароля"></div>
+        <div class="form-group"><label>Редакт / Удаление</label><input type="text" id="pAdminInput" placeholder="Без пароля"></div>
+        <div class="form-group"><label>Для Сони / Облако</label><input type="text" id="pCloudInput" placeholder="Без пароля"></div>
       </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span class="hint" id="passSaveHint">По умолчанию: ROME / ROMEFARMS / ROMES0fa</span>
-        <button type="button" class="primary" onclick="savePasswordsToDb()">Сохранить все пароли</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="hint" id="passSaveHint">Сохраняются в общую базу GitHub</span>
+        <button type="button" class="primary" onclick="savePasswordsToDb()">Сохранить пароли</button>
       </div>
     </div>
-
-    <div class="modal-actions">
-      <button type="button" onclick="closeModal('sonyaModal')">Закрыть</button>
-    </div>
+    <div class="modal-actions"><button type="button" onclick="closeModal('sonyaModal')">Закрыть</button></div>
   </div>
 </div>
 
@@ -236,685 +184,736 @@
     <h2 id="modalTitle">Добавить ферму</h2>
     <div class="row-2">
       <div class="form-group"><label>Вид фермы</label><select id="fType"></select></div>
-      <div class="form-group"><label>Название фермы *</label><input type="text" id="fName" placeholder="Например: Ферма железа"></div>
+      <div class="form-group"><label>Название фермы *</label><input type="text" id="fName"></div>
     </div>
-
     <div class="form-group">
-      <label>Обложка фермы (необязательно)</label>
-      <label class="file-box" id="coverDropZone" for="fCoverInput">
+      <label>Обложка фермы</label>
+      <label class="file-box" for="fCoverInput">
         <input type="file" id="fCoverInput" accept="image/*" onchange="handleCover(event)">
-        <div><b>📷 Нажмите или перетащите скриншот сюда</b></div>
-        <div class="hint">Скриншот автоматически сожмётся перед загрузкой.</div>
-        <div class="preview-strip" id="coverPreview" onclick="event.preventDefault(); event.stopPropagation();"></div>
+        <div><b>📷 Нажмите для выбора скриншота</b></div>
+        <div class="preview-strip" id="coverPreview" onclick="event.preventDefault();event.stopPropagation();"></div>
       </label>
     </div>
-
     <div class="form-group">
       <label>Мир и координаты (X / Y / Z)</label>
       <div class="row-2" style="margin-bottom:6px;">
-        <select id="fDim">
-          <option value="Верхний мир">Верхний мир</option>
-          <option value="Незер">Незер</option>
-          <option value="Энд">Энд</option>
-        </select>
-        <input type="text" id="fAuthor" placeholder="Кто построил (ник)">
+        <select id="fDim"><option>Верхний мир</option><option>Незер</option><option>Энд</option></select>
+        <input type="text" id="fAuthor" placeholder="Кто построил">
       </div>
       <div class="row-3">
-        <input type="number" id="fX" placeholder="X">
-        <input type="number" id="fY" placeholder="Y">
-        <input type="number" id="fZ" placeholder="Z">
+        <input type="number" id="fX" placeholder="X"><input type="number" id="fY" placeholder="Y"><input type="number" id="fZ" placeholder="Z">
       </div>
     </div>
-
     <div class="row-2">
-      <div class="form-group"><label>Ресы/ч *</label><input type="text" id="fRate" placeholder="Например: ~1800 слитков/ч"></div>
-      <div class="form-group">
-        <label>Риск поломки (хрупкость)</label>
+      <div class="form-group"><label>Ресы/ч *</label><input type="text" id="fRate"></div>
+      <div class="form-group"><label>Риск поломки</label>
         <select id="fPrio">
-          <option value="crit">Критичный (ломается от любого дыхания)</option>
-          <option value="med" selected>Средний (может сломаться при сбое/лагах)</option>
-          <option value="low">Низкий (работает как танк, почти не ломается)</option>
+          <option value="crit">Критичный</option>
+          <option value="med" selected>Средний</option>
+          <option value="low">Низкий</option>
         </select>
       </div>
     </div>
-
+    <div class="form-group"><label>Уточнения</label><textarea id="fNote" rows="2"></textarea></div>
     <div class="form-group">
-      <label>Уточнения (примечание: как не сломать, где рычаг, куда вставать АФК)</label>
-      <textarea id="fNote" rows="3" placeholder="Например: Не выходить из игры в радиусе 30 блоков!"></textarea>
-    </div>
-
-    <div class="form-group">
-      <label>Фото к уточнениям (до 4 скриншотов)</label>
-      <label class="file-box" id="noteImgsDropZone" for="fNoteImgsInput">
+      <label>Фото к уточнениям (до 4 шт.)</label>
+      <label class="file-box" for="fNoteImgsInput">
         <input type="file" id="fNoteImgsInput" accept="image/*" multiple onchange="handleNoteImgs(event)">
-        <div><b>🖼 Нажмите или перетащите до 4 фото сюда</b></div>
-        <div class="preview-strip" id="noteImgsPreview" onclick="event.preventDefault(); event.stopPropagation();"></div>
+        <div><b>🖼 Выбрать фото</b></div>
+        <div class="preview-strip" id="noteImgsPreview" onclick="event.preventDefault();event.stopPropagation();"></div>
       </label>
     </div>
-
     <div class="modal-actions">
       <button type="button" onclick="closeModal('addModal')">Отмена</button>
-      <button type="button" class="primary" id="saveBtn" onclick="saveFarm()">Сохранить</button>
+      <button type="button" class="primary" onclick="saveFarm()">Сохранить</button>
     </div>
   </div>
 </div>
 
 <div class="modal-backdrop" id="reportModal">
   <div class="modal">
-    <h2>🚨 Сообщить о поломке фермы</h2>
-    <p class="hint" id="reportFarmName" style="margin-top:0; font-size:13px; color:var(--text);"></p>
-    <div class="form-group"><label>Ваш ник (необязательно)</label><input type="text" id="rAuthor" placeholder="Кто обнаружил поломку"></div>
-    <div class="form-group"><label>Что именно сломалось? *</label><textarea id="rText" rows="3" placeholder="Опишите поломку..."></textarea></div>
+    <h2>🚨 Сообщить о поломке</h2>
+    <p class="hint" id="reportFarmName" style="margin-top:0;color:var(--text);"></p>
+    <div class="form-group"><label>Ваш ник</label><input type="text" id="rAuthor"></div>
+    <div class="form-group"><label>Что сломалось? *</label><textarea id="rText" rows="3"></textarea></div>
     <div class="modal-actions">
       <button type="button" onclick="closeModal('reportModal')">Отмена</button>
-      <button type="button" class="primary" style="background:var(--crit); border-color:var(--crit);" onclick="submitReport()">Отправить репорт</button>
+      <button type="button" class="primary" style="background:var(--crit);border-color:var(--crit);" onclick="submitReport()">Отправить</button>
     </div>
   </div>
 </div>
 
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal">
-    <h2>☁ База клана в GitHub (farms.json)</h2>
-    <p class="hint" style="margin-top:0;">Защита от перезаписи активна. Смена паролей находится в меню <b>⋮ → Для Сони</b>.</p>
+    <h2>☁ База клана в GitHub</h2>
     <div class="row-2">
-      <div class="form-group"><label>Владелец GitHub</label><input type="text" id="cOwner" value="ssenkoss"></div>
+      <div class="form-group"><label>Владелец</label><input type="text" id="cOwner" value="ssenkoss"></div>
       <div class="form-group"><label>Репозиторий</label><input type="text" id="cRepo" value="farms"></div>
     </div>
-    <div class="form-group"><label>GitHub Token (Fine-grained, Contents: Read and write)</label><input type="password" id="cToken" placeholder="github_pat_..."></div>
-    <div class="modal-actions" style="justify-content: space-between;">
-      <button type="button" onclick="importFromOldJsonBin()">⇄ Импорт из JSONBin</button>
-      <div style="display:flex; gap:8px;">
-        <button type="button" onclick="closeModal('cloudModal')">Закрыть</button>
-        <button type="button" class="primary" onclick="saveCloudConfig()">Сохранить</button>
-      </div>
+    <div class="form-group"><label>GitHub Token</label><input type="password" id="cToken"></div>
+    <div class="modal-actions">
+      <button type="button" onclick="closeModal('cloudModal')">Закрыть</button>
+      <button type="button" class="primary" onclick="saveCloudConfig()">Сохранить</button>
     </div>
   </div>
 </div>
 
-<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-  <img id="lightboxImg" src="" alt="Скриншот">
-</div>
-
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src=""></div>
 <script>
-  const DEF_OWNER = "ssenkoss";
-  const DEF_REPO  = "farms";
-  const DB_FILE   = "farms.json";
+const DEF_OWNER = "ssenkoss";
+const DEF_REPO  = "farms";
+const DB_FILE   = "farms.json";
 
-  const GH_T1 = "github_pat_11CV4OQ7A08RS5Lg7AIG9M_";
-  const GH_T2 = "YIyoyU0GCnEVrpUQ77vBYn8bz79ErWmcHFEmWfiu2biU3UCHHBRra1FsRnE";
+const GH_T1 = "github_pat_11CV4OQ7A08RS5Lg7AIG9M_";
+const GH_T2 = "YIyoyU0GCnEVrpUQ77vBYn8bz79ErWmcHFEmWfiu2biU3UCHHBRra1FsRnE";
 
-  const OLD_BIN_ID  = "6b04334bac6210605a9df50d";
-  const OLD_API_KEY = "$2a$10$8EMgJqyrObzXiPKrfmEv8ugI8z2NfLJ1pbxxofxNNe.G6n83e0Js6";
+const OLD_BIN_ID  = "6b04334bac6210605a9df50d";
+const OLD_API_KEY = "$2a$10$8EMgJqyrObzXiPKrfmEv8ugI8z2NfLJ1pbxxofxNNe.G6n83e0Js6";
 
-  // Базовые пароли (могут быть переопределены в общей базе через меню «Для Сони»)
-  const DEFAULT_PASSWORDS = {
-    create: "ROME",
-    admin:  "ROMEFARMS",
-    cloud:  "ROMES0fa"
+let sitePasswords = { create: "", admin: "", cloud: "" };
+let savedUserPass = localStorage.getItem("clan_user_pass") || "";
+
+const FARM_TYPES = [
+  "Опыт / Мобы", "Железо / Металлы", "Золото / Пиглины", "Еда / Растения",
+  "Порох / Криперы", "Жители / Торговля", "Редстоун / Слизь", "Энд / Шалкеры", "Другое"
+];
+
+const $ = id => document.getElementById(id);
+let farms = [], editId = null, reportId = null, draftCover = "", draftImgs = [];
+let authCb = null, authRole = "", fileSha = null, dbLoaded = false;
+
+if (localStorage.getItem("clan_theme") === "light") document.body.classList.add("light-theme");
+
+$("typeFilter").innerHTML = `<option value="">Все виды ферм</option>` + FARM_TYPES.map(t => `<option>${t}</option>`).join("");
+$("fType").innerHTML = FARM_TYPES.map(t => `<option>${t}</option>`).join("");
+
+function updatePassBtn() {
+  const b = $("passStatusBtn");
+  if (!b) return;
+  b.textContent = savedUserPass ? "🔑 Код сохранён" : "🔑 Ввести пароль";
+  b.style.borderColor = savedUserPass ? "var(--green)" : "var(--border)";
+}
+updatePassBtn();
+
+function getCfg() {
+  return {
+    owner: localStorage.getItem("gh_owner") || DEF_OWNER,
+    repo:  localStorage.getItem("gh_repo")  || DEF_REPO,
+    token: localStorage.getItem("gh_token") || (GH_T1 + GH_T2)
   };
+}
 
-  let sitePasswords = { ...DEFAULT_PASSWORDS };
+function setStatus(txt, err = false) {
+  const el = $("syncStatus");
+  el.textContent = txt;
+  el.style.color = err ? "var(--crit)" : "var(--muted)";
+}
 
-  const FARM_TYPES = [
-    "Опыт / Мобы", "Железо / Металлы", "Золото / Пиглины", "Еда / Растения",
-    "Порох / Криперы", "Жители / Торговля", "Редстоун / Слизь", "Энд / Шалкеры", "Другое"
-  ];
+function toggleTheme() {
+  document.body.classList.toggle("light-theme");
+  localStorage.setItem("clan_theme", document.body.classList.contains("light-theme") ? "light" : "dark");
+  $("dotsMenu").classList.remove("open");
+}
 
-  const $ = id => document.getElementById(id);
-  let farms = [], editId = null, reportId = null, draftCover = "", draftImgs = [], authCb = null, authExp = "";
-  let fileSha = null;
-  let dbLoaded = false;
+function toggleDots(e) {
+  e.stopPropagation();
+  $("dotsMenu").classList.toggle("open");
+}
+document.addEventListener("click", e => {
+  if (!$("dotsWrap").contains(e.target)) $("dotsMenu").classList.remove("open");
+});
 
-  if (localStorage.getItem("clan_theme") === "light") document.body.classList.add("light-theme");
+function openModal(id) { $(id).classList.add("open"); }
+function closeModal(id) {
+  if (id === "addModal") editId = null;
+  if (id === "reportModal") reportId = null;
+  if (id === "authModal") { authCb = null; authRole = ""; }
+  $(id).classList.remove("open");
+}
 
-  $("typeFilter").innerHTML = `<option value="">Все виды ферм</option>` + FARM_TYPES.map(t => `<option>${t}</option>`).join("");
-  $("fType").innerHTML = FARM_TYPES.map(t => `<option>${t}</option>`).join("");
-
-  function getCfg() {
-    return {
-      owner: localStorage.getItem("gh_owner") || DEF_OWNER,
-      repo: localStorage.getItem("gh_repo") || DEF_REPO,
-      token: localStorage.getItem("gh_token") || (GH_T1 + GH_T2)
-    };
+function hasAccess(role) {
+  const req = sitePasswords[role];
+  if (!req) return true;
+  if (!savedUserPass) return false;
+  if (role === "create") {
+    return savedUserPass === sitePasswords.create || savedUserPass === sitePasswords.admin || savedUserPass === sitePasswords.cloud;
   }
-
-  function setStatus(txt, err = false) {
-    const el = $("syncStatus");
-    el.textContent = txt;
-    el.style.color = err ? "var(--crit)" : "var(--muted)";
+  if (role === "admin") {
+    return savedUserPass === sitePasswords.admin || savedUserPass === sitePasswords.cloud;
   }
-
-  function toggleTheme() {
-    document.body.classList.toggle("light-theme");
-    localStorage.setItem("clan_theme", document.body.classList.contains("light-theme") ? "light" : "dark");
-    $("dotsMenu").classList.remove("open");
+  if (role === "cloud") {
+    return savedUserPass === sitePasswords.cloud;
   }
+  return false;
+}
 
-  function toggleDots(e) { e.stopPropagation(); $("dotsMenu").classList.toggle("open"); }
-  document.addEventListener("click", e => { if (!$("dotsWrap").contains(e.target)) $("dotsMenu").classList.remove("open"); });
+function askPass(role, title, desc, cb) {
+  if (hasAccess(role)) return cb();
+  authRole = role;
+  authCb = cb;
+  $("authTitle").textContent = title;
+  $("authDesc").textContent = desc;
+  $("authPassInput").value = savedUserPass;
+  $("authPassInput").type = "password";
+  $("authErr").textContent = "";
+  openModal("authModal");
+  setTimeout(() => $("authPassInput").focus(), 50);
+}
 
-  function openModal(id) { $(id).classList.add("open"); }
-  function closeModal(id) {
-    if (id === "addModal") editId = null;
-    if (id === "reportModal") reportId = null;
-    if (id === "authModal") { authCb = null; authExp = ""; }
-    $(id).classList.remove("open");
-  }
+function openQuickPassModal() {
+  authRole = "quick";
+  authCb = null;
+  $("authTitle").textContent = "🔑 Ввести пароль";
+  $("authDesc").textContent = "Введите ваш код доступа 1 раз — сайт запомнит его для быстрого перехода к редактированию.";
+  $("authPassInput").value = savedUserPass;
+  $("authPassInput").type = "password";
+  $("authErr").textContent = "";
+  openModal("authModal");
+  setTimeout(() => $("authPassInput").focus(), 50);
+}
 
-  function askPass(pass, title, desc, cb) {
-    if (!pass) return cb();
-    authExp = pass; authCb = cb;
-    $("authTitle").textContent = title;
-    $("authDesc").textContent = desc;
-    $("authPassInput").value = "";
-    $("authPassInput").type = "password";
-    $("authErr").textContent = "";
-    openModal("authModal");
-    setTimeout(() => $("authPassInput").focus(), 50);
-  }
-  function toggleEye() {
-    const inp = $("authPassInput");
-    inp.type = inp.type === "password" ? "text" : "password";
-    inp.focus();
-  }
-  function confirmAuth() {
-    if ($("authPassInput").value.trim() !== authExp) {
-      $("authErr").textContent = "Неверный пароль! Проверьте раскладку и регистр.";
-      return;
-    }
-    const cb = authCb;
+function toggleEye() {
+  const inp = $("authPassInput");
+  inp.type = inp.type === "password" ? "text" : "password";
+  inp.focus();
+}
+
+function confirmAuth() {
+  const val = $("authPassInput").value.trim();
+  if (authRole === "quick") {
+    savedUserPass = val;
+    localStorage.setItem("clan_user_pass", val);
+    updatePassBtn();
     closeModal("authModal");
-    if (cb) cb();
+    return;
   }
-
-  function bindDrop(id, fn) {
-    const z = $(id);
-    ["dragenter", "dragover"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("dragover"); }));
-    ["dragleave", "drop"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove("dragover"); }));
-    z.addEventListener("drop", e => {
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-        fn(e.dataTransfer.files);
-      }
-    });
+  const prev = savedUserPass;
+  savedUserPass = val;
+  if (!hasAccess(authRole)) {
+    savedUserPass = prev;
+    $("authErr").textContent = "Неверный пароль! Проверьте раскладку и регистр.";
+    return;
   }
-  bindDrop("coverDropZone", files => setCover(files[0]));
-  bindDrop("noteImgsDropZone", files => addNoteImgs(files));
+  localStorage.setItem("clan_user_pass", val);
+  updatePassBtn();
+  const cb = authCb;
+  closeModal("authModal");
+  if (cb) cb();
+}
 
-  function compress(file, maxW, q) {
-    return new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          let w = img.width, h = img.height;
-          if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
-          const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
-          c.getContext("2d").drawImage(img, 0, 0, w, h);
-          res(c.toDataURL("image/jpeg", q));
-        };
-        img.onerror = rej; img.src = e.target.result;
+function bindDrop(id, fn) {
+  const z = $(id);
+  if (!z) return;
+  ["dragenter", "dragover"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add("dragover"); }));
+  ["dragleave", "drop"].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove("dragover"); }));
+  z.addEventListener("drop", e => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) fn(e.dataTransfer.files);
+  });
+}
+bindDrop("coverDropZone", files => setCover(files[0]));
+bindDrop("noteImgsDropZone", files => addNoteImgs(files));
+
+function compress(file, maxW, q) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+        const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        res(c.toDataURL("image/jpeg", q));
       };
-      r.onerror = rej; r.readAsDataURL(file);
-    });
-  }
-
-  async function setCover(file) {
-    if (!file || !file.type.startsWith("image/")) return;
-    draftCover = await compress(file, 750, 0.70);
-    renderPreviews();
-  }
-  function handleCover(e) {
-    if (e.target.files && e.target.files[0]) setCover(e.target.files[0]);
-    e.target.value = "";
-  }
-
-  async function addNoteImgs(list) {
-    const files = Array.from(list).filter(f => f.type.startsWith("image/")).slice(0, 4 - draftImgs.length);
-    for (const f of files) draftImgs.push(await compress(f, 700, 0.65));
-    renderPreviews();
-  }
-  function handleNoteImgs(e) {
-    if (e.target.files && e.target.files.length) addNoteImgs(e.target.files);
-    e.target.value = "";
-  }
-
-  function removeCover(e) {
-    e.preventDefault(); e.stopPropagation();
-    draftCover = ""; $("fCoverInput").value = ""; renderPreviews();
-  }
-  function removeNoteImg(e, idx) {
-    e.preventDefault(); e.stopPropagation();
-    draftImgs.splice(idx, 1); renderPreviews();
-  }
-
-  function renderPreviews() {
-    $("coverPreview").innerHTML = draftCover
-      ? `<div class="preview-item"><img src="${draftCover}"><button type="button" class="preview-del" onclick="removeCover(event)">×</button></div>` : "";
-    $("noteImgsPreview").innerHTML = draftImgs.map((src, i) =>
-      `<div class="preview-item"><img src="${src}"><button type="button" class="preview-del" onclick="removeNoteImg(event, ${i})">×</button></div>`
-    ).join("");
-  }
-
-  function utf8ToB64(str) {
-    const bytes = new TextEncoder().encode(str);
-    let bin = "";
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin);
-  }
-  function b64ToUtf8(b64) {
-    const bin = atob(b64.replace(/\s/g, ""));
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return new TextDecoder().decode(bytes);
-  }
-
-  // Разбор загруженного JSON (поддерживает и старый формат массива [...], и объект { farms, passwords })
-  function applyDbPayload(parsed) {
-    if (Array.isArray(parsed)) {
-      farms = parsed;
-      sitePasswords = { ...DEFAULT_PASSWORDS };
-    } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.farms)) {
-      farms = parsed.farms;
-      sitePasswords = {
-        create: parsed.passwords?.create || DEFAULT_PASSWORDS.create,
-        admin:  parsed.passwords?.admin  || DEFAULT_PASSWORDS.admin,
-        cloud:  parsed.passwords?.cloud  || DEFAULT_PASSWORDS.cloud
-      };
-    } else {
-      throw new Error("Некорректный формат farms.json");
-    }
-  }
-
-  async function loadFarms() {
-    const { owner, repo, token } = getCfg();
-    dbLoaded = false;
-    try {
-      setStatus("Загрузка базы с GitHub...");
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DB_FILE}?t=${Date.now()}`;
-      const headers = { "Accept": "application/vnd.github.v3+json" };
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      let res = await fetch(apiUrl, { headers, cache: "no-store" });
-      if (res.status === 401 && token) {
-        res = await fetch(apiUrl, { headers: { "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
-      }
-
-      if (res.status === 404) {
-        farms = [];
-        sitePasswords = { ...DEFAULT_PASSWORDS };
-        fileSha = null;
-        dbLoaded = true;
-        setStatus("База farms.json ещё не создана (будет создана при добавлении фермы)");
-        render();
-        return;
-      }
-      if (!res.ok) throw new Error(`Код ответа ${res.status}`);
-
-      const data = await res.json();
-      fileSha = data.sha;
-
-      let parsed = null;
-      if (data.content && data.content.trim()) {
-        parsed = JSON.parse(b64ToUtf8(data.content));
-      } else if (data.sha) {
-        // Мгновенная загрузка больших файлов (> 1 МБ) через Git Blobs API без 5-минутного кэша CDN
-        const blobUrl = `https://api.github.com/repos/${owner}/${repo}/git/blobs/${data.sha}`;
-        const blobRes = await fetch(blobUrl, { headers, cache: "no-store" });
-        if (blobRes.ok) {
-          const blobData = await blobRes.json();
-          parsed = JSON.parse(b64ToUtf8(blobData.content));
-        } else if (data.download_url) {
-          const rawRes = await fetch(`${data.download_url}?t=${Date.now()}`, { cache: "no-store" });
-          if (!rawRes.ok) throw new Error(`Ошибка загрузки большого файла (${rawRes.status})`);
-          parsed = await rawRes.json();
-        }
-      }
-
-      applyDbPayload(parsed);
-      dbLoaded = true;
-      localStorage.setItem("clan_farms_backup", JSON.stringify({ farms, passwords: sitePasswords }));
-      setStatus(`База клана подключена ✓ (ферм: ${farms.length})`);
-      render();
-    } catch (e) {
-      dbLoaded = false;
-      setStatus("ОШИБКА ЗАГРУЗКИ (сохранение заблокировано для защиты данных): " + e.message, true);
-      render();
-    }
-  }
-
-  async function pushFarms() {
-    const { owner, repo, token } = getCfg();
-    if (!dbLoaded) {
-      alert("Сохранение заблокировано! База ещё не загрузилась с GitHub (защита от случайного затирания ферм). Обновите страницу!");
-      return false;
-    }
-    if (!token) {
-      alert("Не указан GitHub Token! Откройте ⋮ → Облако / GitHub.");
-      return false;
-    }
-
-    try {
-      setStatus("Сохранение в GitHub...");
-      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DB_FILE}`;
-      const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github.v3+json",
-        "Content-Type": "application/json"
-      };
-
-      const checkRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: "no-store" });
-      if (checkRes.ok) {
-        const checkData = await checkRes.json();
-        fileSha = checkData.sha;
-      } else if (checkRes.status !== 404) {
-        throw new Error(`Ошибка проверки версии (${checkRes.status})`);
-      }
-
-      const payload = {
-        passwords: sitePasswords,
-        farms: farms
-      };
-
-      const body = {
-        message: `Update farms (${farms.length})`,
-        content: utf8ToB64(JSON.stringify(payload, null, 2))
-      };
-      if (fileSha) body.sha = fileSha;
-
-      const res = await fetch(apiUrl, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify(body)
-      });
-
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(`${res.status}: ${errData.message || "нет доступа"}`);
-      }
-
-      const out = await res.json();
-      fileSha = out.content.sha;
-      localStorage.setItem("clan_farms_backup", JSON.stringify(payload));
-      setStatus(`Сохранено в базу клана ✓ (ферм: ${farms.length})`);
-      render();
-      return true;
-    } catch (e) {
-      setStatus("Ошибка сохранения: " + e.message, true);
-      alert("Не удалось сохранить изменения: " + e.message);
-      return false;
-    }
-  }
-
-  async function importFromOldJsonBin() {
-    if (!dbLoaded) return alert("Сначала дождитесь загрузки текущей базы (или обновите страницу)!");
-    if (!confirm("Загрузить фермы из старого JSONBin и записать их в GitHub?")) return;
-    try {
-      setStatus("Загрузка из старого JSONBin...");
-      const res = await fetch(`https://api.jsonbin.io/v3/b/${OLD_BIN_ID}/latest`, {
-        headers: { "X-Master-Key": OLD_API_KEY }
-      });
-      if (!res.ok) throw new Error(`JSONBin вернул ${res.status}`);
-      const data = await res.json();
-      if (!Array.isArray(data.record) || !data.record.length) return alert("В старом JSONBin пусто.");
-      farms = data.record;
-      closeModal("cloudModal");
-      await pushFarms();
-    } catch (e) {
-      alert("Ошибка импорта: " + e.message);
-    }
-  }
-
-  function openAddModal() {
-    if (!dbLoaded) return alert("Подождите, база ферм ещё загружается с сервера!");
-    askPass(sitePasswords.create, "➕ Создание фермы", "Введите пароль для добавления фермы:", () => {
-      editId = null;
-      $("modalTitle").textContent = "Добавить ферму";
-      $("saveBtn").textContent = "Сохранить";
-      ["fName", "fAuthor", "fX", "fY", "fZ", "fRate", "fNote", "fCoverInput", "fNoteImgsInput"].forEach(id => $(id).value = "");
-      $("fType").selectedIndex = 0; $("fDim").value = "Верхний мир"; $("fPrio").value = "med";
-      draftCover = ""; draftImgs = []; renderPreviews();
-      openModal("addModal");
-    });
-  }
-
-  function openEditModal(id) {
-    if (!dbLoaded) return alert("Подождите, база ферм ещё загружается!");
-    askPass(sitePasswords.admin, "✏️ Редактирование фермы", "Введите пароль администратора:", () => {
-      const f = farms.find(x => String(x.id) === String(id));
-      if (!f) return;
-      editId = f.id;
-      $("modalTitle").textContent = "Редактировать ферму";
-      $("saveBtn").textContent = "Сохранить изменения";
-      $("fType").value = f.type || FARM_TYPES[0];
-      $("fName").value = f.name || "";
-      $("fDim").value = f.dim || "Верхний мир";
-      $("fAuthor").value = f.author === "Не указан" ? "" : (f.author || "");
-      $("fX").value = f.x ?? ""; $("fY").value = f.y ?? ""; $("fZ").value = f.z ?? "";
-      $("fRate").value = f.rate || ""; $("fPrio").value = f.prio || "med"; $("fNote").value = f.note || "";
-      draftCover = f.cover || "";
-      draftImgs = Array.isArray(f.noteImgs) ? [...f.noteImgs] : [];
-      $("fCoverInput").value = ""; $("fNoteImgsInput").value = "";
-      renderPreviews();
-      openModal("addModal");
-    });
-  }
-
-  async function saveFarm() {
-    if (!dbLoaded) return alert("Ошибка: база не загружена, сохранение отменено.");
-    const name = $("fName").value.trim(), rate = $("fRate").value.trim();
-    if (!name || !rate) return alert("Заполните название фермы и ресы/ч!");
-    const old = editId !== null ? farms.find(x => String(x.id) === String(editId)) : null;
-    const item = {
-      id: editId !== null ? editId : Date.now(),
-      type: $("fType").value, name, dim: $("fDim").value,
-      x: $("fX").value || 0, y: $("fY").value || 64, z: $("fZ").value || 0,
-      rate, prio: $("fPrio").value, note: $("fNote").value.trim(),
-      author: $("fAuthor").value.trim() || "Не указан",
-      cover: draftCover, noteImgs: [...draftImgs],
-      reports: Array.isArray(old?.reports) ? old.reports : []
+      img.onerror = rej;
+      img.src = e.target.result;
     };
-    if (editId !== null) {
-      const idx = farms.findIndex(x => String(x.id) === String(editId));
-      if (idx !== -1) farms[idx] = item;
-    } else {
-      farms.unshift(item);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+async function setCover(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  draftCover = await compress(file, 750, 0.70);
+  renderPreviews();
+}
+function handleCover(e) {
+  if (e.target.files && e.target.files[0]) setCover(e.target.files[0]);
+  e.target.value = "";
+}
+
+async function addNoteImgs(list) {
+  const files = Array.from(list).filter(f => f.type.startsWith("image/")).slice(0, 4 - draftImgs.length);
+  for (const f of files) draftImgs.push(await compress(f, 700, 0.65));
+  renderPreviews();
+}
+function handleNoteImgs(e) {
+  if (e.target.files && e.target.files.length) addNoteImgs(e.target.files);
+  e.target.value = "";
+}
+
+function removeCover(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  draftCover = "";
+  $("fCoverInput").value = "";
+  renderPreviews();
+}
+function removeNoteImg(e, idx) {
+  e.preventDefault();
+  e.stopPropagation();
+  draftImgs.splice(idx, 1);
+  renderPreviews();
+}
+
+function renderPreviews() {
+  $("coverPreview").innerHTML = draftCover
+    ? `<div class="preview-item"><img src="${draftCover}"><button type="button" class="preview-del" onclick="removeCover(event)">×</button></div>` : "";
+  $("noteImgsPreview").innerHTML = draftImgs.map((src, i) =>
+    `<div class="preview-item"><img src="${src}"><button type="button" class="preview-del" onclick="removeNoteImg(event, ${i})">×</button></div>`
+  ).join("");
+}
+
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64ToUtf8(b64) {
+  const bin = atob(b64.replace(/\s/g, ""));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function applyDbPayload(parsed) {
+  if (Array.isArray(parsed)) {
+    farms = parsed;
+    sitePasswords = { create: "", admin: "", cloud: "" };
+  } else if (parsed && typeof parsed === "object" && Array.isArray(parsed.farms)) {
+    farms = parsed.farms;
+    sitePasswords = {
+      create: parsed.passwords?.create || "",
+      admin:  parsed.passwords?.admin  || "",
+      cloud:  parsed.passwords?.cloud  || ""
+    };
+  } else {
+    throw new Error("Некорректный формат farms.json");
+  }
+}
+
+async function loadFarms() {
+  const { owner, repo, token } = getCfg();
+  dbLoaded = false;
+  try {
+    setStatus("Загрузка базы с GitHub...");
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DB_FILE}?t=${Date.now()}`;
+    const headers = { "Accept": "application/vnd.github.v3+json" };
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    let res = await fetch(apiUrl, { headers, cache: "no-store" });
+    if (res.status === 401 && token) {
+      res = await fetch(apiUrl, { headers: { "Accept": "application/vnd.github.v3+json" }, cache: "no-store" });
     }
-    closeModal("addModal");
-    await pushFarms();
-  }
 
-  // Меню «Для Сони» (вход по главному паролю cloud: ROMES0fa)
-  function openSonyaModal() {
-    $("dotsMenu").classList.remove("open");
-    if (!dbLoaded) return alert("Подождите, база ферм ещё загружается!");
-    askPass(sitePasswords.cloud, "📥 Доступ в меню «Для Сони»", "Введите главный пароль доступа:", () => {
-      $("sonyaCodeInput").value = "";
-      $("pCreateInput").value = sitePasswords.create;
-      $("pAdminInput").value  = sitePasswords.admin;
-      $("pCloudInput").value  = sitePasswords.cloud;
-      $("passSaveHint").textContent = "Изменения сохранятся в общую базу для всего клана.";
-      $("passSaveHint").style.color = "var(--muted)";
-      openModal("sonyaModal");
-    });
-  }
-
-  async function savePasswordsToDb() {
-    if (!dbLoaded) return alert("База ещё не загружена!");
-    const newCreate = $("pCreateInput").value.trim();
-    const newAdmin  = $("pAdminInput").value.trim();
-    const newCloud  = $("pCloudInput").value.trim();
-
-    if (!newCreate || !newAdmin || !newCloud) {
-      alert("Ни один из трёх паролей не должен быть пустым!");
+    if (res.status === 404) {
+      farms = [];
+      sitePasswords = { create: "", admin: "", cloud: "" };
+      fileSha = null;
+      dbLoaded = true;
+      setStatus("База farms.json ещё не создана (будет создана при добавлении фермы)");
+      render();
       return;
     }
+    if (!res.ok) throw new Error(`Код ответа ${res.status}`);
 
-    sitePasswords = {
-      create: newCreate,
-      admin:  newAdmin,
-      cloud:  newCloud
+    const data = await res.json();
+    fileSha = data.sha;
+
+    let parsed = null;
+    if (data.content && data.content.trim()) {
+      parsed = JSON.parse(b64ToUtf8(data.content));
+    } else if (data.sha) {
+      const blobUrl = `https://api.github.com/repos/${owner}/${repo}/git/blobs/${data.sha}`;
+      const blobRes = await fetch(blobUrl, { headers, cache: "no-store" });
+      if (blobRes.ok) {
+        const blobData = await blobRes.json();
+        parsed = JSON.parse(b64ToUtf8(blobData.content));
+      } else if (data.download_url) {
+        const rawRes = await fetch(`${data.download_url}?t=${Date.now()}`, { cache: "no-store" });
+        if (!rawRes.ok) throw new Error(`Ошибка загрузки большого файла (${rawRes.status})`);
+        parsed = await rawRes.json();
+      }
+    }
+
+    applyDbPayload(parsed);
+    dbLoaded = true;
+    localStorage.setItem("clan_farms_backup", JSON.stringify({ farms, passwords: sitePasswords }));
+    setStatus(`База клана подключена ✓ (ферм: ${farms.length})`);
+    render();
+  } catch (e) {
+    dbLoaded = false;
+    setStatus("ОШИБКА ЗАГРУЗКИ (сохранение заблокировано для защиты данных): " + e.message, true);
+    render();
+  }
+}
+
+async function pushFarms() {
+  const { owner, repo, token } = getCfg();
+  if (!dbLoaded) {
+    alert("Сохранение заблокировано! База ещё не загрузилась с GitHub (защита от случайного затирания ферм). Обновите страницу!");
+    return false;
+  }
+  if (!token) {
+    alert("Не указан GitHub Token! Откройте ⋮ → Облако / GitHub.");
+    return false;
+  }
+
+  try {
+    setStatus("Сохранение в GitHub...");
+    const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${DB_FILE}`;
+    const headers = {
+      "Authorization": `Bearer ${token}`,
+      "Accept": "application/vnd.github.v3+json",
+      "Content-Type": "application/json"
     };
 
-    const ok = await pushFarms();
-    if (ok) {
-      $("passSaveHint").textContent = "✓ Все пароли успешно обновлены в базе клана!";
-      $("passSaveHint").style.color = "var(--green)";
+    const checkRes = await fetch(`${apiUrl}?t=${Date.now()}`, { headers, cache: "no-store" });
+    if (checkRes.ok) {
+      const checkData = await checkRes.json();
+      fileSha = checkData.sha;
+    } else if (checkRes.status !== 404) {
+      throw new Error(`Ошибка проверки версии (${checkRes.status})`);
     }
-  }
 
-  async function importSonyaCode() {
-    if (!dbLoaded) return alert("База ещё не загружена!");
-    const lines = $("sonyaCodeInput").value.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (!lines.length) return alert("Вставьте хотя бы одну строку с кодом фермы!");
-    let count = 0;
-    lines.forEach((line, idx) => {
-      const p = line.split("@").map(s => s.trim());
-      if (p.length < 2) return;
-      const nums = (p[2] || "").match(/-?\d+(\.\d+)?/g) || [];
-      const [x, y, z] = nums.length === 2 ? [Math.round(Number(nums[0])), 64, Math.round(Number(nums[1]))]
-        : nums.length >= 3 ? [Math.round(Number(nums[0])), Math.round(Number(nums[1])), Math.round(Number(nums[2]))] : [0, 64, 0];
-      const d = (p[3] || "").toLowerCase(), pr = (p[5] || "").toLowerCase();
-      farms.unshift({
-        id: Date.now() + idx,
-        name: p[0] || "Без названия", rate: p[1] || "Не указано", x, y, z,
-        dim: p.length <= 4 ? "Верхний мир" : d.includes("незер") || d.includes("ад") ? "Незер" : d.includes("энд") ? "Энд" : "Верхний мир",
-        type: p.length <= 4 ? "Другое" : (p[4] || "Другое"),
-        prio: p.length <= 4 ? "med" : pr.includes("крит") ? "crit" : pr.includes("низ") ? "low" : "med",
-        author: p.length <= 4 ? "Не указан" : (p[6] || "Не указан"),
-        note: p.length <= 4 ? (p[3] || "") : p.slice(7).join("@"),
-        cover: "", noteImgs: [], reports: []
-      });
-      count++;
+    const payload = {
+      passwords: sitePasswords,
+      farms: farms
+    };
+
+    const body = {
+      message: `Update farms (${farms.length})`,
+      content: utf8ToB64(JSON.stringify(payload, null, 2))
+    };
+    if (fileSha) body.sha = fileSha;
+
+    const res = await fetch(apiUrl, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(body)
     });
-    if (!count) return alert("Не удалось распознать код. Используйте разделитель @");
-    closeModal("sonyaModal");
-    await pushFarms();
-  }
 
-  function openReportModal(id) {
-    if (!dbLoaded) return alert("Подождите, база ферм ещё загружается!");
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(`${res.status}: ${errData.message || "нет доступа"}`);
+    }
+
+    const out = await res.json();
+    fileSha = out.content.sha;
+    localStorage.setItem("clan_farms_backup", JSON.stringify(payload));
+    setStatus(`Сохранено в базу клана ✓ (ферм: ${farms.length})`);
+    render();
+    return true;
+  } catch (e) {
+    setStatus("Ошибка сохранения: " + e.message, true);
+    alert("Не удалось сохранить изменения: " + e.message);
+    return false;
+  }
+}
+
+async function importFromOldJsonBin() {
+  if (!dbLoaded) return alert("Сначала дождитесь загрузки текущей базы (или обновите страницу)!");
+  if (!confirm("Загрузить фермы из старого JSONBin и записать их в GitHub?")) return;
+  try {
+    setStatus("Загрузка из старого JSONBin...");
+    const res = await fetch(`https://api.jsonbin.io/v3/b/${OLD_BIN_ID}/latest`, {
+      headers: { "X-Master-Key": OLD_API_KEY }
+    });
+    if (!res.ok) throw new Error(`JSONBin вернул ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data.record) || !data.record.length) return alert("В старом JSONBin пусто.");
+    farms = data.record;
+    closeModal("cloudModal");
+    await pushFarms();
+  } catch (e) {
+    alert("Ошибка импорта: " + e.message);
+  }
+}
+
+function openAddModal() {
+  if (!dbLoaded) return alert("Подождите, база ферм ещё загружается с сервера!");
+  askPass("create", "➕ Создание фермы", "Введите пароль для добавления фермы:", () => {
+    editId = null;
+    $("modalTitle").textContent = "Добавить ферму";
+    if ($("saveBtn")) $("saveBtn").textContent = "Сохранить";
+    ["fName", "fAuthor", "fX", "fY", "fZ", "fRate", "fNote", "fCoverInput", "fNoteImgsInput"].forEach(id => {
+      if ($(id)) $(id).value = "";
+    });
+    $("fType").selectedIndex = 0;
+    $("fDim").value = "Верхний мир";
+    $("fPrio").value = "med";
+    draftCover = "";
+    draftImgs = [];
+    renderPreviews();
+    openModal("addModal");
+  });
+}
+
+function openEditModal(id) {
+  if (!dbLoaded) return alert("Подождите, база ферм ещё загружается!");
+  askPass("admin", "✏️ Редактирование фермы", "Введите пароль администратора:", () => {
     const f = farms.find(x => String(x.id) === String(id));
     if (!f) return;
-    reportId = f.id;
-    $("reportFarmName").textContent = `Ферма: ${f.name}`;
-    $("rAuthor").value = ""; $("rText").value = "";
-    openModal("reportModal");
-  }
+    editId = f.id;
+    $("modalTitle").textContent = "Редактировать ферму";
+    if ($("saveBtn")) $("saveBtn").textContent = "Сохранить изменения";
+    $("fType").value = f.type || FARM_TYPES[0];
+    $("fName").value = f.name || "";
+    $("fDim").value = f.dim || "Верхний мир";
+    $("fAuthor").value = f.author === "Не указан" ? "" : (f.author || "");
+    $("fX").value = f.x ?? "";
+    $("fY").value = f.y ?? "";
+    $("fZ").value = f.z ?? "";
+    $("fRate").value = f.rate || "";
+    $("fPrio").value = f.prio || "med";
+    $("fNote").value = f.note || "";
+    draftCover = f.cover || "";
+    draftImgs = Array.isArray(f.noteImgs) ? [...f.noteImgs] : [];
+    if ($("fCoverInput")) $("fCoverInput").value = "";
+    if ($("fNoteImgsInput")) $("fNoteImgsInput").value = "";
+    renderPreviews();
+    openModal("addModal");
+  });
+}
 
-  async function submitReport() {
-    if (!dbLoaded) return alert("База ещё не загружена!");
-    const text = $("rText").value.trim();
-    if (!text) return alert("Опишите, что именно сломалось!");
-    const idx = farms.findIndex(x => String(x.id) === String(reportId));
-    if (idx === -1) return;
-    if (!Array.isArray(farms[idx].reports)) farms[idx].reports = [];
-    const now = new Date();
-    const date = now.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    farms[idx].reports.push({ author: $("rAuthor").value.trim() || "Игрок", text, date });
-    closeModal("reportModal");
-    await pushFarms();
+async function saveFarm() {
+  if (!dbLoaded) return alert("Ошибка: база не загружена, сохранение отменено.");
+  const name = $("fName").value.trim(), rate = $("fRate").value.trim();
+  if (!name || !rate) return alert("Заполните название фермы и ресы/ч!");
+  const old = editId !== null ? farms.find(x => String(x.id) === String(editId)) : null;
+  const item = {
+    id: editId !== null ? editId : Date.now(),
+    type: $("fType").value,
+    name,
+    dim: $("fDim").value,
+    x: $("fX").value || 0,
+    y: $("fY").value || 64,
+    z: $("fZ").value || 0,
+    rate,
+    prio: $("fPrio").value,
+    note: $("fNote").value.trim(),
+    author: $("fAuthor").value.trim() || "Не указан",
+    cover: draftCover,
+    noteImgs: [...draftImgs],
+    reports: Array.isArray(old?.reports) ? old.reports : []
+  };
+  if (editId !== null) {
+    const idx = farms.findIndex(x => String(x.id) === String(editId));
+    if (idx !== -1) farms[idx] = item;
+  } else {
+    farms.unshift(item);
   }
+  closeModal("addModal");
+  await pushFarms();
+}
 
-  function clearReports(id) {
-    if (!dbLoaded) return alert("База ещё не загружена!");
-    askPass(sitePasswords.admin, "🛠 Снятие репорта", "Введите пароль администратора:", async () => {
-      const idx = farms.findIndex(x => String(x.id) === String(id));
-      if (idx !== -1) { farms[idx].reports = []; await pushFarms(); }
+function openSonyaModal() {
+  $("dotsMenu").classList.remove("open");
+  if (!dbLoaded) return alert("Подождите, база ферм ещё загружается!");
+  askPass("cloud", "📥 Доступ в меню «Для Сони»", "Введите главный пароль доступа:", () => {
+    $("sonyaCodeInput").value = "";
+    $("pCreateInput").value = sitePasswords.create;
+    $("pAdminInput").value  = sitePasswords.admin;
+    $("pCloudInput").value  = sitePasswords.cloud;
+    $("passSaveHint").textContent = "Пустое поле = действие без пароля. Сохраняются в общую базу GitHub.";
+    $("passSaveHint").style.color = "var(--muted)";
+    openModal("sonyaModal");
+  });
+}
+
+async function savePasswordsToDb() {
+  if (!dbLoaded) return alert("База ещё не загружена!");
+  sitePasswords = {
+    create: $("pCreateInput").value.trim(),
+    admin:  $("pAdminInput").value.trim(),
+    cloud:  $("pCloudInput").value.trim()
+  };
+
+  const ok = await pushFarms();
+  if (ok) {
+    $("passSaveHint").textContent = "✓ Все пароли успешно обновлены в базе клана!";
+    $("passSaveHint").style.color = "var(--green)";
+  }
+}
+
+async function importSonyaCode() {
+  if (!dbLoaded) return alert("База ещё не загружена!");
+  const lines = $("sonyaCodeInput").value.trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return alert("Вставьте хотя бы одну строку с кодом фермы!");
+  let count = 0;
+  lines.forEach((line, idx) => {
+    const p = line.split("@").map(s => s.trim());
+    if (p.length < 2) return;
+    const nums = (p[2] || "").match(/-?\d+(\.\d+)?/g) || [];
+    const [x, y, z] = nums.length === 2
+      ? [Math.round(Number(nums[0])), 64, Math.round(Number(nums[1]))]
+      : nums.length >= 3
+        ? [Math.round(Number(nums[0])), Math.round(Number(nums[1])), Math.round(Number(nums[2]))]
+        : [0, 64, 0];
+    const d = (p[3] || "").toLowerCase(), pr = (p[5] || "").toLowerCase();
+    farms.unshift({
+      id: Date.now() + idx,
+      name: p[0] || "Без названия",
+      rate: p[1] || "Не указано",
+      x, y, z,
+      dim: p.length <= 4 ? "Верхний мир" : d.includes("незер") || d.includes("ад") ? "Незер" : d.includes("энд") ? "Энд" : "Верхний мир",
+      type: p.length <= 4 ? "Другое" : (p[4] || "Другое"),
+      prio: p.length <= 4 ? "med" : pr.includes("крит") ? "crit" : pr.includes("низ") ? "low" : "med",
+      author: p.length <= 4 ? "Не указан" : (p[6] || "Не указан"),
+      note: p.length <= 4 ? (p[3] || "") : p.slice(7).join("@"),
+      cover: "",
+      noteImgs: [],
+      reports: []
     });
-  }
+    count++;
+  });
+  if (!count) return alert("Не удалось распознать код. Используйте разделитель @");
+  closeModal("sonyaModal");
+  await pushFarms();
+}
 
-  function deleteFarm(id) {
-    if (!dbLoaded) return alert("База ещё не загружена!");
-    const target = farms.find(x => String(x.id) === String(id));
-    if (!target) return;
-    askPass(sitePasswords.admin, "🗑 Удаление фермы", `Введите пароль для удаления «${target.name}»:`, async () => {
-      farms = farms.filter(x => String(x.id) !== String(id));
+function openReportModal(id) {
+  if (!dbLoaded) return alert("Подождите, база ферм ещё загружается!");
+  const f = farms.find(x => String(x.id) === String(id));
+  if (!f) return;
+  reportId = f.id;
+  $("reportFarmName").textContent = `Ферма: ${f.name}`;
+  $("rAuthor").value = "";
+  $("rText").value = "";
+  openModal("reportModal");
+}
+
+async function submitReport() {
+  if (!dbLoaded) return alert("База ещё не загружена!");
+  const text = $("rText").value.trim();
+  if (!text) return alert("Опишите, что именно сломалось!");
+  const idx = farms.findIndex(x => String(x.id) === String(reportId));
+  if (idx === -1) return;
+  if (!Array.isArray(farms[idx].reports)) farms[idx].reports = [];
+  const now = new Date();
+  const date = now.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) + " " + now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  farms[idx].reports.push({ author: $("rAuthor").value.trim() || "Игрок", text, date });
+  closeModal("reportModal");
+  await pushFarms();
+}
+
+function clearReports(id) {
+  if (!dbLoaded) return alert("База ещё не загружена!");
+  askPass("admin", "🛠 Снятие репорта", "Введите пароль администратора:", async () => {
+    const idx = farms.findIndex(x => String(x.id) === String(id));
+    if (idx !== -1) {
+      farms[idx].reports = [];
       await pushFarms();
-    });
-  }
+    }
+  });
+}
 
-  function openCloudModal() {
-    $("dotsMenu").classList.remove("open");
-    askPass(sitePasswords.cloud, "☁ Вход в настройки GitHub", "Введите пароль доступа:", () => {
-      const cfg = getCfg();
-      $("cOwner").value = cfg.owner;
-      $("cRepo").value = cfg.repo;
-      $("cToken").value = cfg.token;
-      openModal("cloudModal");
-    });
-  }
-  function saveCloudConfig() {
-    localStorage.setItem("gh_owner", $("cOwner").value.trim() || DEF_OWNER);
-    localStorage.setItem("gh_repo", $("cRepo").value.trim() || DEF_REPO);
-    localStorage.setItem("gh_token", $("cToken").value.trim());
-    closeModal("cloudModal");
-    loadFarms();
-  }
+function deleteFarm(id) {
+  if (!dbLoaded) return alert("База ещё не загружена!");
+  const target = farms.find(x => String(x.id) === String(id));
+  if (!target) return;
+  askPass("admin", "🗑 Удаление фермы", `Введите пароль для удаления «${target.name}»:`, async () => {
+    farms = farms.filter(x => String(x.id) !== String(id));
+    await pushFarms();
+  });
+}
 
-  const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  const openLightbox = src => { $("lightboxImg").src = src; openModal("lightbox"); };
-  function copyCoords(txt, btn) {
-    navigator.clipboard.writeText(txt);
-    const old = btn.textContent; btn.textContent = "Скопировано!";
-    setTimeout(() => btn.textContent = old, 1200);
-  }
+function openCloudModal() {
+  $("dotsMenu").classList.remove("open");
+  askPass("cloud", "☁ Вход в настройки GitHub", "Введите пароль доступа:", () => {
+    const cfg = getCfg();
+    $("cOwner").value = cfg.owner;
+    $("cRepo").value = cfg.repo;
+    $("cToken").value = cfg.token;
+    openModal("cloudModal");
+  });
+}
 
-  function render() {
-    const q = $("searchInput").value.toLowerCase(), tf = $("typeFilter").value, pf = $("prioFilter").value;
-    $("statTotal").textContent = farms.length;
-    $("statBroken").textContent = farms.filter(f => f.reports?.length > 0).length;
-    $("statCrit").textContent = farms.filter(f => f.prio === "crit").length;
-
-    const prioMap = {
-      crit: ["🔴 Критичный риск поломки", "prio-crit"],
-      med:  ["🟡 Средний риск поломки", "prio-med"],
-      low:  ["🔵 Надёжная (низкий риск)", "prio-low"]
-    };
-
-    const list = farms.filter(f => {
-      const broken = f.reports?.length > 0;
-      if (tf && f.type !== tf) return false;
-      if (pf === "broken" && !broken) return false;
-      if (pf && pf !== "broken" && f.prio !== pf) return false;
-      return `${f.name} ${f.type} ${f.dim} ${f.x} ${f.y} ${f.z} ${f.note} ${f.author}`.toLowerCase().includes(q);
-    });
-
-    $("farmsGrid").innerHTML = !list.length
-      ? `<div class="empty">${dbLoaded ? "Ферм по заданным фильтрам не найдено. Нажмите «+ Добавить ферму», чтобы создать первую запись." : "Ожидание загрузки базы с GitHub..."}</div>`
-      : list.map(f => {
-          const [pText, pCls] = prioMap[f.prio] || prioMap.low;
-          const coords = `${f.x} ${f.y} ${f.z}`, reps = f.reports || [], broken = reps.length > 0;
-          return `
-            <div class="card ${broken ? "broken" : ""}">
-              ${broken ? `<div class="broken-banner">
-                <div class="broken-left"><div class="excl-icon">!</div><div class="broken-info"><b>ТРЕБУЕТСЯ РЕМОНТ (${reps.length})</b><span>Ферма сломана! Смотрите репорт ниже.</span></div></div>
-                <button type="button" class="fix-btn" onclick="clearReports('${f.id}')">✓ Починили</button>
-              </div>` : ""}
-              ${f.cover ? `<img class="card-cover" src="${f.cover}" onclick="openLightbox('${f.cover}')">` : ""}
-              <div class="card-body">
-                <div>
-                  <div class="card-top"><span class="type-badge">${esc(f.type)}</span><span class="prio-badge ${pCls}">${pText}</span></div>
-                  <h3>${esc(f.name)}</h3>
-                </div>
-                ${broken ? `<div class="report-box"><div class="report-box-title">🚨 Репорты о поломке:</div>${reps.map(r => `<div class="report-item"><b>${esc(r.author)}</b> (${esc(r.date || "")}): ${esc(r.text)}</div>`).join("")}</div>` : ""}
-                <div class="info-row"><span>🌍 ${esc(f.dim)}: <b class="coords">${esc(coords)}</b></span><button type="button" class="copy-btn" onclick="copyCoords('${esc(coords)}', this)">Копировать</button></div>
-                <div class="info-row"><span>⚡ Ресы/ч:</span><b>${esc(f.rate)}</b></div>
-                ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
-                ${f.noteImgs?.length ? `<div class="note-thumbs">${f.noteImgs.map(s => `<img class="note-thumb" src="${s}" onclick="openLightbox('${s}')">`).join("")}</div>` : ""}
-              </div>
-              <div class="card-foot">
-                <span>Построил: <b>${esc(f.author)}</b></span>
-                <div class="card-foot-actions">
-                  <button type="button" class="sm-btn report-btn" onclick="openReportModal('${f.id}')">⚠ Репорт</button>
-                  <button type="button" class="sm-btn edit-btn" onclick="openEditModal('${f.id}')">Редактировать</button>
-                  <button type="button" class="sm-btn danger" onclick="deleteFarm('${f.id}')">Удалить</button>
-                </div>
-              </div>
-            </div>`;
-        }).join("");
-  }
-
+function saveCloudConfig() {
+  localStorage.setItem("gh_owner", $("cOwner").value.trim() || DEF_OWNER);
+  localStorage.setItem("gh_repo", $("cRepo").value.trim() || DEF_REPO);
+  localStorage.setItem("gh_token", $("cToken").value.trim());
+  closeModal("cloudModal");
   loadFarms();
+}
+
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const openLightbox = src => { $("lightboxImg").src = src; openModal("lightbox"); };
+function copyCoords(txt, btn) {
+  navigator.clipboard.writeText(txt);
+  const old = btn.textContent;
+  btn.textContent = "Скопировано!";
+  setTimeout(() => btn.textContent = old, 1200);
+}
+
+function render() {
+  const q = $("searchInput").value.toLowerCase(), tf = $("typeFilter").value, pf = $("prioFilter").value;
+  $("statTotal").textContent = farms.length;
+  $("statBroken").textContent = farms.filter(f => f.reports?.length > 0).length;
+  $("statCrit").textContent = farms.filter(f => f.prio === "crit").length;
+
+  const prioMap = {
+    crit: ["🔴 Критичный риск поломки", "prio-crit"],
+    med:  ["🟡 Средний риск поломки", "prio-med"],
+    low:  ["🔵 Надёжная (низкий риск)", "prio-low"]
+  };
+
+  const list = farms.filter(f => {
+    const broken = f.reports?.length > 0;
+    if (tf && f.type !== tf) return false;
+    if (pf === "broken" && !broken) return false;
+    if (pf && pf !== "broken" && f.prio !== pf) return false;
+    return `${f.name} ${f.type} ${f.dim} ${f.x} ${f.y} ${f.z} ${f.note} ${f.author}`.toLowerCase().includes(q);
+  });
+
+  $("farmsGrid").innerHTML = !list.length
+    ? `<div class="empty">${dbLoaded ? "Ферм по заданным фильтрам не найдено. Нажмите «+ Добавить ферму», чтобы создать первую запись." : "Ожидание загрузки базы с GitHub..."}</div>`
+    : list.map(f => {
+        const [pText, pCls] = prioMap[f.prio] || prioMap.low;
+        const coords = `${f.x} ${f.y} ${f.z}`, reps = f.reports || [], broken = reps.length > 0;
+        return `
+          <div class="card ${broken ? "broken" : ""}">
+            ${broken ? `<div class="broken-banner">
+              <div class="broken-left"><div class="excl-icon">!</div><div class="broken-info"><b>ТРЕБУЕТСЯ РЕМОНТ (${reps.length})</b><span>Ферма сломана! Смотрите репорт ниже.</span></div></div>
+              <button type="button" class="fix-btn" onclick="clearReports('${f.id}')">✓ Починили</button>
+            </div>` : ""}
+            ${f.cover ? `<img class="card-cover" src="${f.cover}" onclick="openLightbox('${f.cover}')">` : ""}
+            <div class="card-body">
+              <div>
+                <div class="card-top"><span class="type-badge">${esc(f.type)}</span><span class="prio-badge ${pCls}">${pText}</span></div>
+                <h3>${esc(f.name)}</h3>
+              </div>
+              ${broken ? `<div class="report-box"><div class="report-box-title">🚨 Репорты о поломке:</div>${reps.map(r => `<div class="report-item"><b>${esc(r.author)}</b> (${esc(r.date || "")}): ${esc(r.text)}</div>`).join("")}</div>` : ""}
+              <div class="info-row"><span>🌍 ${esc(f.dim)}: <b class="coords">${esc(coords)}</b></span><button type="button" class="copy-btn" onclick="copyCoords('${esc(coords)}', this)">Копировать</button></div>
+              <div class="info-row"><span>⚡ Ресы/ч:</span><b>${esc(f.rate)}</b></div>
+              ${f.note ? `<div class="note">${esc(f.note)}</div>` : ""}
+              ${f.noteImgs?.length ? `<div class="note-thumbs">${f.noteImgs.map(s => `<img class="note-thumb" src="${s}" onclick="openLightbox('${s}')">`).join("")}</div>` : ""}
+            </div>
+            <div class="card-foot">
+              <span>Построил: <b>${esc(f.author)}</b></span>
+              <div class="card-foot-actions">
+                <button type="button" class="sm-btn report-btn" onclick="openReportModal('${f.id}')">⚠ Репорт</button>
+                <button type="button" class="sm-btn edit-btn" onclick="openEditModal('${f.id}')">Редактировать</button>
+                <button type="button" class="sm-btn danger" onclick="deleteFarm('${f.id}')">Удалить</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+}
+
+loadFarms();
 </script>
 </body>
 </html>
