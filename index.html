@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Фермы клана — Minecraft</title>
 <style>
-  :root{--bg:#121512;--panel:#1b201b;--panel-2:#242b24;--border:#333e33;--text:#e6ede6;--note-text:#cdd8cd;--muted:#93a393;--green:#4caf50;--green-hover:#43a047;--crit:#ef5350;--med:#ffb74d;--low:#64b5f6;--hover-btn:#2c352c;--hover-border:#556855;--anim:.42s cubic-bezier(.22,1,.36,1)}
-  body.light-theme{--bg:#f1f4f1;--panel:#ffffff;--panel-2:#e6ece6;--border:#cbd5cb;--text:#182018;--note-text:#2c382c;--muted:#586958;--green:#2e7d32;--green-hover:#1b5e20;--crit:#d32f2f;--med:#e65100;--low:#1565c0;--hover-btn:#dce4dc;--hover-border:#9eb09e}
+  :root{--bg:#121512;--panel:#1b201b;--panel-2:#242b24;--border:#333e33;--text:#e6ede6;--note-text:#cdd8cd;--muted:#93a393;--green:#4caf50;--green-hover:#43a047;--crit:#ef5350;--med:#ffb74d;--low:#64b5f6;--end:#ce93d8;--hover-btn:#2c352c;--hover-border:#556855;--anim:.42s cubic-bezier(.22,1,.36,1)}
+  body.light-theme{--bg:#f1f4f1;--panel:#ffffff;--panel-2:#e6ece6;--border:#cbd5cb;--text:#182018;--note-text:#2c382c;--muted:#586958;--green:#2e7d32;--green-hover:#1b5e20;--crit:#d32f2f;--med:#e65100;--low:#1565c0;--end:#8e24aa;--hover-btn:#dce4dc;--hover-border:#9eb09e}
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;transition:.2s}
   header{background:var(--panel);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -32,12 +32,18 @@
   .stat-pill{background:var(--panel);border:1px solid var(--border);padding:8px 14px;border-radius:8px;font-size:13px;color:var(--muted)}
   .stat-pill b{color:var(--text)}
   .stat-pill.crit b{color:var(--crit)}
+  .stat-pill.clickable{cursor:pointer;user-select:none;transition:border-color .15s,background .15s,box-shadow .15s}
+  .stat-pill.clickable:hover{border-color:var(--hover-border);background:var(--hover-btn)}
+  .stat-pill.clickable.active{border-color:var(--crit);box-shadow:inset 0 0 0 1px var(--crit)}
+  .stat-pill.clickable:focus-visible{outline:2px solid var(--green);outline-offset:2px}
   .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:20px}
   .row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   @media(max-width:720px){.filters,.row-2,.row-3{grid-template-columns:1fr}}
   input,select,textarea{width:100%;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:9px 12px;border-radius:6px;font-size:13px;font-family:inherit}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+  input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type="number"]{-moz-appearance:textfield;appearance:textfield}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
   .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s}
   .card:hover{border-color:var(--hover-border)}
@@ -54,6 +60,16 @@
   .card-top,.info-row,.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
   .card-title-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
   .card-title-row h3{margin:0;font-size:17px}
+  .card-facade-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted);min-height:22px}
+  .facade-rate{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;color:var(--text)}
+  .facade-rate b{color:var(--green);font-weight:600}
+  .facade-coords{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-family:monospace;font-size:12px;color:var(--text);white-space:nowrap}
+  .facade-coords .copy-btn{padding:2px 6px;font-size:11px;line-height:1.2}
+  .world-badge{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:4px;border:1px solid var(--border);white-space:nowrap;line-height:1.3}
+  .world-overworld{color:var(--green);background:rgba(76,175,80,.16);border-color:rgba(76,175,80,.45)}
+  .world-nether{color:var(--crit);background:rgba(239,83,80,.16);border-color:rgba(239,83,80,.45)}
+  .world-end{color:var(--end);background:rgba(186,104,200,.16);border-color:rgba(206,147,216,.45)}
+  .world-other{color:var(--muted);background:var(--panel-2)}
   .chevron{color:var(--muted);font-size:14px;transition:transform var(--anim);flex-shrink:0}
   .card.open .chevron{transform:rotate(180deg);color:var(--green)}
   .card-drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--anim)}
@@ -125,8 +141,8 @@
 <div class="container">
   <div class="stats">
     <div class="stat-pill">Всего ферм: <b id="statTotal">0</b></div>
-    <div class="stat-pill crit">Сломано: <b id="statBroken">0</b></div>
-    <div class="stat-pill crit">Хрупких: <b id="statCrit">0</b></div>
+    <div class="stat-pill crit clickable" id="statBrokenPill" role="button" tabindex="0" title="Показать сломанные фермы" onclick="setQuickFilter('broken')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setQuickFilter('broken')}">Сломано: <b id="statBroken">0</b></div>
+    <div class="stat-pill crit clickable" id="statCritPill" role="button" tabindex="0" title="Показать хрупкие фермы" onclick="setQuickFilter('crit')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setQuickFilter('crit')}">Хрупких: <b id="statCrit">0</b></div>
   </div>
   <div class="filters">
     <input type="text" id="searchInput" placeholder="Поиск..." oninput="render()">
@@ -260,7 +276,7 @@
       <div class="form-group"><label>Владелец</label><input type="text" id="cOwner" value="ssenkoss"></div>
       <div class="form-group"><label>Репозиторий</label><input type="text" id="cRepo" value="farms"></div>
     </div>
-    <div class="form-group"><label>GitHub Token</label><input type="password" id="cToken"></div>
+    <div class="form-group"><label>GitHub Token</label><input type="password" id="cToken"><div class="hint">Хранится только в этом браузере. Для записи нужен токен с правом Contents: Read and write.</div></div>
     <div class="modal-actions">
       <button type="button" onclick="closeModal('cloudModal')">Закрыть</button>
       <button type="button" class="primary" onclick="saveCloudConfig()">Сохранить</button>
@@ -270,7 +286,6 @@
 
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg" src=""></div>
 <script>const DEF_OWNER="ssenkoss",DEF_REPO="farms",DB_FILE="farms.json";
-const GH_T1="github_pat_11CV4OQ7A08RS5Lg7AIG9M_",GH_T2="YIyoyU0GCnEVrpUQ77vBYn8bz79ErWmcHFEmWfiu2biU3UCHHBRra1FsRnE";
 const FARM_TYPES=["Опыт / Мобы","Железо / Металлы","Золото / Пиглины","Еда / Растения","Порох / Криперы","Жители / Торговля","Редстоун / Слизь","Энд / Шалкеры","Другое"];
 const $=id=>document.getElementById(id);
 
@@ -294,7 +309,7 @@ function getCfg(){
   return{
     owner:localStorage.getItem("gh_owner")||DEF_OWNER,
     repo:localStorage.getItem("gh_repo")||DEF_REPO,
-    token:localStorage.getItem("gh_token")||(GH_T1+GH_T2)
+    token:localStorage.getItem("gh_token")||""
   };
 }
 function setStatus(txt,err=false){const el=$("syncStatus");el.textContent=txt;el.style.color=err?"var(--crit)":"var(--muted)";}
@@ -395,6 +410,45 @@ function renderPreviews(){
   $("noteImgsPreview").innerHTML=draftImgs.map((s,i)=>`<div class="preview-item"><img src="${s}"><button type="button" class="preview-del" onclick="removeNoteImg(event,${i})">×</button></div>`).join("");
 }
 
+const IMG_DIR="images";
+function isDataUrl(s){return typeof s==="string"&&s.startsWith("data:image/");}
+function imgUrl(s){if(!s)return"";return /^(data:|https?:|blob:)/i.test(s)?s:String(s).replace(/^\.?\//,"");}
+function imgExt(dataUrl){
+  const m=/^data:image\/([a-z0-9.+-]+)/i.exec(dataUrl||"");
+  const t=(m?m[1]:"jpeg").toLowerCase();
+  return t==="jpeg"?"jpg":t==="svg+xml"?"svg":t.replace(/[^a-z0-9]/g,"")||"jpg";
+}
+async function uploadImageToGitHub(dataUrl,prefix){
+  const{owner,repo,token}=getCfg();
+  if(!token)throw new Error("Не указан GitHub Token. Откройте «Облако / GitHub» и сохраните токен.");
+  const comma=dataUrl.indexOf(",");
+  const base64=comma!==-1?dataUrl.slice(comma+1):"";
+  if(!base64)throw new Error("Не удалось прочитать изображение.");
+  const ext=imgExt(dataUrl);
+  const name=`${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const path=`${IMG_DIR}/${name}`;
+  const apiUrl=`https://api.github.com/repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
+  const res=await fetch(apiUrl,{
+    method:"PUT",
+    headers:{"Authorization":`Bearer ${token}`,"Accept":"application/vnd.github.v3+json","Content-Type":"application/json"},
+    body:JSON.stringify({message:`Upload ${path}`,content:base64})
+  });
+  if(!res.ok){
+    const err=await res.json().catch(()=>({}));
+    throw new Error(err.message||`GitHub ${res.status}`);
+  }
+  return path;
+}
+async function uploadDraftImages(){
+  let cover=draftCover;
+  let noteImgs=[...draftImgs];
+  if(isDataUrl(cover)){cover=await uploadImageToGitHub(cover,"cover");draftCover=cover;}
+  for(let i=0;i<noteImgs.length;i++){
+    if(isDataUrl(noteImgs[i])){noteImgs[i]=await uploadImageToGitHub(noteImgs[i],"note");draftImgs[i]=noteImgs[i];}
+  }
+  return{cover,noteImgs};
+}
+
 function utf8ToB64(str){const b=new TextEncoder().encode(str);let s="";for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
 function b64ToUtf8(b64){const s=atob(b64.replace(/\s/g,""));const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return new TextDecoder().decode(b);}
 
@@ -422,7 +476,7 @@ async function loadFarms(){
     if(token)headers["Authorization"]=`Bearer ${token}`;
     let res=await fetch(apiUrl,{headers,cache:"no-store"});
     if(res.status===401&&token)res=await fetch(apiUrl,{headers:{"Accept":"application/vnd.github.v3+json"},cache:"no-store"});
-    if(res.status===404){farms=[];fileSha=null;dbLoaded=true;setStatus("База готова (пусто)");render();return;}
+    if(res.status===404){farms=[];fileSha=null;dbLoaded=true;setStatus(token?"farms.json не найден в репозитории":"farms.json не найден публично. Для приватного репозитория укажите токен в «Облако / GitHub»");render();return;}
     if(!res.ok)throw new Error("Код "+res.status);
     const data=await res.json();
     fileSha=data.sha;
@@ -495,14 +549,19 @@ function openEditModal(id){
 }
 
 async function saveFarm(){
+  if(!dbLoaded)return alert("База ещё не загружена!");
   const name=$("fName").value.trim(),rate=$("fRate").value.trim();
   if(!name||!rate)return alert("Заполните название и ресы/ч!");
+  setStatus("Загрузка изображений...");
+  let imgs;
+  try{imgs=await uploadDraftImages();}
+  catch(e){setStatus("Ошибка загрузки изображений: "+e.message,true);alert("Не удалось загрузить изображения: "+e.message);return;}
   const old=editId!==null?farms.find(x=>String(x.id)===String(editId)):null;
   const item={
     id:editId!==null?editId:Date.now(),type:$("fType").value,name,dim:$("fDim").value,
     x:$("fX").value||0,y:$("fY").value||64,z:$("fZ").value||0,rate,prio:$("fPrio").value,
     note:$("fNote").value.trim(),author:$("fAuthor").value.trim()||"Не указан",
-    cover:draftCover,noteImgs:[...draftImgs],reports:Array.isArray(old?.reports)?old.reports:[]
+    cover:imgs.cover,noteImgs:imgs.noteImgs,reports:Array.isArray(old?.reports)?old.reports:[]
   };
   if(editId!==null){const i=farms.findIndex(x=>String(x.id)===String(editId));if(i!==-1)farms[i]=item;}
   else farms.unshift(item);
@@ -626,9 +685,57 @@ function toggleCard(id, e){
 
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const openLightbox=(src, e)=>{if(e)e.stopPropagation();$("lightboxImg").src=src;openModal("lightbox");};
-function copyCoords(txt,btn,e){if(e)e.stopPropagation();navigator.clipboard.writeText(txt);const old=btn.textContent;btn.textContent="✓";setTimeout(()=>btn.textContent=old,1000);}
+function copyCoords(txt,btn,e){
+  if(e)e.stopPropagation();
+  const done=()=>{const old=btn.textContent;btn.textContent="✓";setTimeout(()=>btn.textContent=old,1000);};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(done).catch(()=>legacyCopy(txt,done));
+  else legacyCopy(txt,done);
+}
+function legacyCopy(txt,done){
+  const ta=document.createElement("textarea");
+  ta.value=txt;ta.style.position="fixed";ta.style.top="-1000px";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  ta.remove();done();
+}
+
+function dimKind(dim){
+  const d=String(dim||"").toLowerCase();
+  if(d.includes("незер")||d.includes("nether")||d==="ад")return"nether";
+  if(d.includes("энд")||d.includes("end"))return"end";
+  if(d.includes("верх")||d.includes("overworld")||d.includes("мир"))return"overworld";
+  return"other";
+}
+function dimLabel(dim){
+  const k=dimKind(dim);
+  return k==="nether"?"Незер":k==="end"?"Энд":k==="overworld"?"Верхний мир":String(dim||"Мир");
+}
+function worldClass(dim){
+  const k=dimKind(dim);
+  return k==="nether"?"world-nether":k==="end"?"world-end":k==="overworld"?"world-overworld":"world-other";
+}
+function convertedCoords(f){
+  const k=dimKind(f.dim);
+  if(k!=="overworld"&&k!=="nether")return null;
+  const x=Number(f.x),y=Number(f.y),z=Number(f.z);
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return null;
+  if(k==="overworld")return{label:"Незер",op:"÷8",coords:`${Math.round(x/8)} ${Math.round(y)} ${Math.round(z/8)}`};
+  return{label:"Верхний мир",op:"×8",coords:`${Math.round(x*8)} ${Math.round(y)} ${Math.round(z*8)}`};
+}
+function setQuickFilter(value){
+  const sel=$("prioFilter");
+  sel.value=sel.value===value?"":value;
+  render();
+}
+function updateStatPillState(){
+  const pf=$("prioFilter").value;
+  const broken=$("statBrokenPill"),crit=$("statCritPill");
+  if(broken)broken.classList.toggle("active",pf==="broken");
+  if(crit)crit.classList.toggle("active",pf==="crit");
+}
 
 function render(){
+  updateStatPillState();
   const q=$("searchInput").value.toLowerCase(),tf=$("typeFilter").value,pf=$("prioFilter").value;
   $("statTotal").textContent=farms.length;
   $("statBroken").textContent=farms.filter(f=>f.reports?.length>0).length;
@@ -645,24 +752,31 @@ function render(){
     const[pText,pCls]=prioMap[f.prio]||prioMap.low;
     const coords=`${f.x} ${f.y} ${f.z}`,reps=f.reports||[],broken=reps.length>0;
     const isOpen=openCards.has(String(f.id));
+    const conv=convertedCoords(f);
     return `<div class="card ${broken?"broken":""} ${isOpen?"open":""}" data-id="${esc(f.id)}" onclick="toggleCard('${esc(f.id)}', event)">
       ${broken?`<div class="broken-banner"><div class="broken-left"><div class="excl-icon">!</div><div class="broken-info"><b>ТРЕБУЕТСЯ РЕМОНТ (${reps.length})</b></div></div><button type="button" class="fix-btn" onclick="event.stopPropagation();clearReports('${esc(f.id)}')">✓ Починили</button></div>`:""}
-      ${f.cover?`<img class="card-cover" src="${f.cover}" alt="${esc(f.name)}">`:""}
+      ${f.cover?`<img class="card-cover" src="${esc(imgUrl(f.cover))}" alt="${esc(f.name)}">`:""}
       <div class="card-head">
         <div class="card-top"><span class="type-badge">${esc(f.type)}</span><span class="prio-badge ${pCls}">${pText}</span></div>
         <div class="card-title-row">
           <h3>${esc(f.name)}</h3>
-          <span class="expand-arrow">▾</span>
+          <span class="chevron">▾</span>
+        </div>
+        <div class="card-facade-meta">
+          <span class="facade-rate" title="Ресы/ч: ${esc(f.rate)}">⚡ <b>${esc(f.rate)}</b></span>
+          <span class="world-badge ${worldClass(f.dim)}">${esc(dimLabel(f.dim))}</span>
+          <span class="facade-coords"><span class="coords">${esc(coords)}</span><button type="button" class="copy-btn" onclick="copyCoords('${esc(coords)}',this,event)" title="Копировать координаты" aria-label="Копировать координаты">📋</button></span>
         </div>
       </div>
       <div class="card-drawer">
         <div class="card-drawer-inner">
-          <div class="card-body">
+          <div class="card-drawer-content">
             ${broken?`<div class="report-box"><div class="report-box-title">🚨 Репорты:</div>${reps.map(r=>`<div class="report-item"><b>${esc(r.author)}</b> (${esc(r.date||"")}): ${esc(r.text)}</div>`).join("")}</div>`:""}
-            <div class="info-row"><span>🌍 ${esc(f.dim)}: <b class="coords">${esc(coords)}</b></span><button type="button" class="copy-btn" onclick="copyCoords('${esc(coords)}',this,event)">Копировать</button></div>
+            <div class="info-row"><span>🌍 ${esc(dimLabel(f.dim))}: <b class="coords">${esc(coords)}</b></span><button type="button" class="copy-btn" onclick="copyCoords('${esc(coords)}',this,event)">Копировать</button></div>
+            ${conv?`<div class="info-row"><span>🔁 ${conv.label} (${conv.op}): <b class="coords">${esc(conv.coords)}</b></span><button type="button" class="copy-btn" onclick="copyCoords('${esc(conv.coords)}',this,event)">Копировать</button></div>`:""}
             <div class="info-row"><span>⚡ Ресы/ч:</span><b>${esc(f.rate)}</b></div>
             ${f.note?`<div class="note">${esc(f.note)}</div>`:""}
-            ${f.noteImgs?.length?`<div class="note-thumbs">${f.noteImgs.map(s=>`<img class="note-thumb" src="${s}" onclick="openLightbox('${s}',event)">`).join("")}</div>`:""}
+            ${f.noteImgs?.length?`<div class="note-thumbs">${f.noteImgs.map(s=>`<img class="note-thumb" src="${esc(imgUrl(s))}" onclick="openLightbox('${esc(imgUrl(s))}',event)">`).join("")}</div>`:""}
           </div>
           <div class="card-foot">
             <span>Построил: <b>${esc(f.author)}</b></span>
