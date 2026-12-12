@@ -1,4 +1,4 @@
-﻿{
+{
     "passwords":  {
                       "create":  "sha256$9de6bee0be5edbd724dc07303fd232c947a7f61277a9b81ff96e2a62b769424a",
                       "admin":  "sha256$d48fcd22b5cb920b43dfab013ea6cc16831a6e578e0caf0a5871c2b95e31b5a7",
