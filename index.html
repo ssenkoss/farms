@@ -290,7 +290,8 @@ const FARM_TYPES=["Опыт / Мобы","Железо / Металлы","Зол�
 const $=id=>document.getElementById(id);
 
 let sitePasswords={create:"",admin:"",cloud:""};
-let savedUserPass=localStorage.getItem("clan_user_pass")||"";
+const PASS_KEY="clan_user_pass";
+let savedUserPass=localStorage.getItem(PASS_KEY)||"";
 let farms=[],editId=null,reportId=null,draftCover="",draftImgs=[],authCb=null,authRole="",fileSha=null,dbLoaded=false;
 let openCards=new Set();
 
@@ -312,6 +313,8 @@ function getCfg(){
     token:localStorage.getItem("gh_token")||""
   };
 }
+function ghHeaders(token,extra={}){const h={"Accept":"application/vnd.github.v3+json",...extra}; if(token)h["Authorization"]=`Bearer ${token}`; return h;}
+function ghUrl(owner,repo,path){return `https://api.github.com/repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;}
 function setStatus(txt,err=false){const el=$("syncStatus");el.textContent=txt;el.style.color=err?"var(--crit)":"var(--muted)";}
 function toggleTheme(){document.body.classList.toggle("light-theme");localStorage.setItem("clan_theme",document.body.classList.contains("light-theme")?"light":"dark");$("dotsMenu").classList.remove("open");}
 function toggleDots(e){e.stopPropagation();$("dotsMenu").classList.toggle("open");}
@@ -319,18 +322,29 @@ document.addEventListener("click",e=>{if(!$("dotsWrap").contains(e.target))$("do
 function openModal(id){$(id).classList.add("open");}
 function closeModal(id){if(id==="addModal")editId=null;if(id==="reportModal")reportId=null;if(id==="authModal"){authCb=null;authRole="";}$(id).classList.remove("open");}
 
-function hasAccess(role){
-  const req=sitePasswords[role];
-  if(!req)return true;
+const isHash=v=>typeof v==="string"&&v.startsWith("sha256$");
+async function sha256(text){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+  return "sha256$"+Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+async function passMatches(input,stored){
+  if(!stored)return true;
+  if(!input)return false;
+  if(isHash(stored))return await sha256(input)===stored;
+  return input===stored; // совместимость со старыми plaintext-паролями
+}
+async function hasAccess(role){
+  const need=sitePasswords[role];
+  if(!need)return true;
   if(!savedUserPass)return false;
-  if(role==="create")return savedUserPass===sitePasswords.create||savedUserPass===sitePasswords.admin||savedUserPass===sitePasswords.cloud;
-  if(role==="admin")return savedUserPass===sitePasswords.admin||savedUserPass===sitePasswords.cloud;
-  if(role==="cloud")return savedUserPass===sitePasswords.cloud;
+  if(await passMatches(savedUserPass,need))return true;
+  const order=["create","admin","cloud"], from=order.indexOf(role);
+  for(let i=from+1;i<order.length;i++){ if(await passMatches(savedUserPass,sitePasswords[order[i]]))return true; }
   return false;
 }
 
-function askPass(role,title,desc,cb){
-  if(hasAccess(role))return cb();
+async function askPass(role,title,desc,cb){
+  if(await hasAccess(role))return cb();
   authRole=role;authCb=cb;
   $("authTitle").textContent=title;
   $("authDesc").textContent=desc;
@@ -354,23 +368,23 @@ function openQuickPassModal(){
 
 function toggleEye(){const inp=$("authPassInput");inp.type=inp.type==="password"?"text":"password";inp.focus();}
 
-function confirmAuth(){
+async function confirmAuth(){
   const val=$("authPassInput").value.trim();
   if(authRole==="quick"){
     savedUserPass=val;
-    localStorage.setItem("clan_user_pass",val);
+    localStorage.setItem(PASS_KEY,val);
     updatePassBtn();
     closeModal("authModal");
     return;
   }
   const prev=savedUserPass;
   savedUserPass=val;
-  if(!hasAccess(authRole)){
+  if(!await hasAccess(authRole)){
     savedUserPass=prev;
     $("authErr").textContent="Неверный пароль!";
     return;
   }
-  localStorage.setItem("clan_user_pass",val);
+  localStorage.setItem(PASS_KEY,val);
   updatePassBtn();
   const cb=authCb;
   closeModal("authModal");
@@ -421,22 +435,11 @@ function imgExt(dataUrl){
 async function uploadImageToGitHub(dataUrl,prefix){
   const{owner,repo,token}=getCfg();
   if(!token)throw new Error("Не указан GitHub Token. Откройте «Облако / GitHub» и сохраните токен.");
-  const comma=dataUrl.indexOf(",");
-  const base64=comma!==-1?dataUrl.slice(comma+1):"";
+  const comma=dataUrl.indexOf(","), base64=comma!==-1?dataUrl.slice(comma+1):"";
   if(!base64)throw new Error("Не удалось прочитать изображение.");
-  const ext=imgExt(dataUrl);
-  const name=`${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
-  const path=`${IMG_DIR}/${name}`;
-  const apiUrl=`https://api.github.com/repos/${owner}/${repo}/contents/${path.split("/").map(encodeURIComponent).join("/")}`;
-  const res=await fetch(apiUrl,{
-    method:"PUT",
-    headers:{"Authorization":`Bearer ${token}`,"Accept":"application/vnd.github.v3+json","Content-Type":"application/json"},
-    body:JSON.stringify({message:`Upload ${path}`,content:base64})
-  });
-  if(!res.ok){
-    const err=await res.json().catch(()=>({}));
-    throw new Error(err.message||`GitHub ${res.status}`);
-  }
+  const path=`${IMG_DIR}/${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,8)}.${imgExt(dataUrl)}`;
+  const res=await fetch(ghUrl(owner,repo,path),{method:"PUT",headers:ghHeaders(token,{"Content-Type":"application/json"}),body:JSON.stringify({message:`Upload ${path}`,content:base64})});
+  if(!res.ok){const err=await res.json().catch(()=>({})); throw new Error(err.message||`GitHub ${res.status}`);}
   return path;
 }
 async function uploadDraftImages(){
@@ -471,11 +474,9 @@ async function loadFarms(){
   dbLoaded=false;
   try{
     setStatus("Загрузка базы...");
-    const apiUrl=`https://api.github.com/repos/${owner}/${repo}/contents/${DB_FILE}?t=${Date.now()}`;
-    const headers={"Accept":"application/vnd.github.v3+json"};
-    if(token)headers["Authorization"]=`Bearer ${token}`;
-    let res=await fetch(apiUrl,{headers,cache:"no-store"});
-    if(res.status===401&&token)res=await fetch(apiUrl,{headers:{"Accept":"application/vnd.github.v3+json"},cache:"no-store"});
+    const apiUrl=`${ghUrl(owner,repo,DB_FILE)}?t=${Date.now()}`;
+    let res=await fetch(apiUrl,{headers:ghHeaders(token),cache:"no-store"});
+    if(res.status===401&&token)res=await fetch(apiUrl,{headers:ghHeaders(""),cache:"no-store"}); // fallback: публичное чтение
     if(res.status===404){farms=[];fileSha=null;dbLoaded=true;setStatus(token?"farms.json не найден в репозитории":"farms.json не найден публично. Для приватного репозитория укажите токен в «Облако / GitHub»");render();return;}
     if(!res.ok)throw new Error("Код "+res.status);
     const data=await res.json();
@@ -483,7 +484,7 @@ async function loadFarms(){
     let parsed=null;
     if(data.content&&data.content.trim())parsed=JSON.parse(b64ToUtf8(data.content));
     else if(data.sha){
-      const bRes=await fetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs/${data.sha}`,{headers,cache:"no-store"});
+      const bRes=await fetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs/${data.sha}`,{headers:ghHeaders(token),cache:"no-store"});
       if(bRes.ok)parsed=JSON.parse(b64ToUtf8((await bRes.json()).content));
     }
     applyDbPayload(parsed);
@@ -503,12 +504,11 @@ async function pushFarms(){
   if(!token)return alert("Не указан GitHub Token!"),false;
   try{
     setStatus("Сохранение...");
-    const apiUrl=`https://api.github.com/repos/${owner}/${repo}/contents/${DB_FILE}`;
-    const headers={"Authorization":`Bearer ${token}`,"Accept":"application/vnd.github.v3+json","Content-Type":"application/json"};
+    const apiUrl=ghUrl(owner,repo,DB_FILE);
+    const headers=ghHeaders(token,{"Content-Type":"application/json"});
     const chk=await fetch(`${apiUrl}?t=${Date.now()}`,{headers,cache:"no-store"});
     if(chk.ok)fileSha=(await chk.json()).sha;
-    const payload={passwords:sitePasswords,farms};
-    const body={message:`Update (${farms.length})`,content:utf8ToB64(JSON.stringify(payload,null,2))};
+    const body={message:`Update (${farms.length})`,content:utf8ToB64(JSON.stringify({passwords:sitePasswords,farms},null,2))};
     if(fileSha)body.sha=fileSha;
     const res=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(body)});
     if(!res.ok)throw new Error("Ошибка "+res.status);
@@ -574,22 +574,26 @@ function openSonyaModal(){
   if(!dbLoaded)return alert("Подождите загрузки базы!");
   askPass("cloud","📥 Для Сони","Введите главный пароль:",()=>{
     $("sonyaCodeInput").value="";
-    $("pCreateInput").value=sitePasswords.create;
-    $("pAdminInput").value=sitePasswords.admin;
-    $("pCloudInput").value=sitePasswords.cloud;
-    $("passSaveHint").textContent="Сохраняются в общую базу GitHub";
+    // Пароли в базе хранятся как хэши — их нельзя показать. Оставляем пустым = не менять.
+    $("pCreateInput").value="";$("pAdminInput").value="";$("pCloudInput").value="";
+    $("pCreateInput").placeholder=sitePasswords.create?"(уже задан, оставьте пустым чтобы не менять)":"Без пароля";
+    $("pAdminInput").placeholder=sitePasswords.admin?"(уже задан, оставьте пустым чтобы не менять)":"Без пароля";
+    $("pCloudInput").placeholder=sitePasswords.cloud?"(уже задан, оставьте пустым чтобы не менять)":"Без пароля";
+    $("passSaveHint").textContent="Пустое поле = не менять. Новое значение сохранится как SHA-256 хэш.";
+    $("passSaveHint").style.color="";
     openModal("sonyaModal");
   });
 }
 
 async function savePasswordsToDb(){
+  const pack=async(v,old)=>v?await sha256(v):old; // пустое = оставить прежний
   sitePasswords={
-    create:$("pCreateInput").value.trim(),
-    admin:$("pAdminInput").value.trim(),
-    cloud:$("pCloudInput").value.trim()
+    create:await pack($("pCreateInput").value.trim(), sitePasswords.create),
+    admin: await pack($("pAdminInput").value.trim(),  sitePasswords.admin),
+    cloud: await pack($("pCloudInput").value.trim(),  sitePasswords.cloud)
   };
   if(await pushFarms()){
-    $("passSaveHint").textContent="✓ Пароли обновлены!";
+    $("passSaveHint").textContent="✓ Пароли обновлены (сохранены как SHA-256 хэши)!";
     $("passSaveHint").style.color="var(--green)";
   }
 }
@@ -665,7 +669,8 @@ function openCloudModal(){
 function saveCloudConfig(){
   localStorage.setItem("gh_owner",$("cOwner").value.trim()||DEF_OWNER);
   localStorage.setItem("gh_repo",$("cRepo").value.trim()||DEF_REPO);
-  localStorage.setItem("gh_token",$("cToken").value.trim());
+  const t=$("cToken").value.trim();
+  if(t) localStorage.setItem("gh_token",t); // пустое = не стирать уже сохранённый токен
   closeModal("cloudModal");
   loadFarms();
 }
@@ -755,7 +760,7 @@ function render(){
     const conv=convertedCoords(f);
     return `<div class="card ${broken?"broken":""} ${isOpen?"open":""}" data-id="${esc(f.id)}" onclick="toggleCard('${esc(f.id)}', event)">
       ${broken?`<div class="broken-banner"><div class="broken-left"><div class="excl-icon">!</div><div class="broken-info"><b>ТРЕБУЕТСЯ РЕМОНТ (${reps.length})</b></div></div><button type="button" class="fix-btn" onclick="event.stopPropagation();clearReports('${esc(f.id)}')">✓ Починили</button></div>`:""}
-      ${f.cover?`<img class="card-cover" src="${esc(imgUrl(f.cover))}" alt="${esc(f.name)}">`:""}
+      ${f.cover?`<img class="card-cover" loading="lazy" src="${esc(imgUrl(f.cover))}" alt="${esc(f.name)}">`:""}
       <div class="card-head">
         <div class="card-top"><span class="type-badge">${esc(f.type)}</span><span class="prio-badge ${pCls}">${pText}</span></div>
         <div class="card-title-row">
@@ -776,7 +781,7 @@ function render(){
             ${conv?`<div class="info-row"><span>🔁 ${conv.label} (${conv.op}): <b class="coords">${esc(conv.coords)}</b></span><button type="button" class="copy-btn" onclick="copyCoords('${esc(conv.coords)}',this,event)">Копировать</button></div>`:""}
             <div class="info-row"><span>⚡ Ресы/ч:</span><b>${esc(f.rate)}</b></div>
             ${f.note?`<div class="note">${esc(f.note)}</div>`:""}
-            ${f.noteImgs?.length?`<div class="note-thumbs">${f.noteImgs.map(s=>`<img class="note-thumb" src="${esc(imgUrl(s))}" onclick="openLightbox('${esc(imgUrl(s))}',event)">`).join("")}</div>`:""}
+            ${f.noteImgs?.length?`<div class="note-thumbs">${f.noteImgs.map(s=>`<img class="note-thumb" loading="lazy" src="${esc(imgUrl(s))}" onclick="openLightbox('${esc(imgUrl(s))}',event)">`).join("")}</div>`:""}
           </div>
           <div class="card-foot">
             <span>Построил: <b>${esc(f.author)}</b></span>
