@@ -2,7 +2,7 @@
   "passwords": {
     "create": "sha256$6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
     "admin": "sha256$6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-    "cloud": "sha256$c2fd937217e65e41e9e3a6f4b38772a27b817a728416b952463e772ddecc2e69"
+    "cloud": "sha256$9d693eeee1d1899cbc50b6d45df953d3835acf28ee869879b45565fccc814765"
   },
   "farms": [
     {
