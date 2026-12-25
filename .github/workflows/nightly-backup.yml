@@ -1,0 +1,47 @@
+# Daily evening snapshot of farms.json for one-click rollback.
+# Runs at 19:00 UTC (22:00 Moscow time) and can also be started manually.
+name: Nightly farm backup
+
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Save snapshot and refresh index
+        env:
+          TZ: Europe/Moscow
+        run: |
+          set -euo pipefail
+          mkdir -p backups
+          today=$(date +%F)
+          cp farms.json "backups/farms-${today}.json"
+          node - <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const dir = 'backups';
+          const keep = 30;
+          const files = fs.readdirSync(dir)
+            .filter((f) => /^farms-\d{4}-\d{2}-\d{2}\.json$/.test(f))
+            .sort();
+          for (const old of files.slice(0, -keep)) fs.unlinkSync(path.join(dir, old));
+          const days = files.slice(-keep).map((f) => {
+            const data = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+            const records = Array.isArray(data) ? data : data.farms;
+            if (!Array.isArray(records)) throw new Error('Invalid snapshot: ' + f);
+            return { date: f.slice(6, 16), farms: records.length, file: 'backups/' + f };
+          }).reverse();
+          fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ days }, null, 2) + '\n');
+          NODE
+          git config user.name 'FarmAtlas Backup'
+          git config user.email 'actions@github.com'
+          git add backups
+          git diff --cached --quiet || git commit -m "Nightly backup ${today} [skip ci]"
+          git push
