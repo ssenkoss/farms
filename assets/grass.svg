@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 34">
+  <!-- Three shaded faces and patches of grass -->
+  <path fill="#9c613e" d="M1 8 16 1l15 7v17l-15 8-15-8Z"/>
+  <path fill="#6c3928" d="M16 16 31 8v17l-15 8Z"/>
+  <path fill="#cb8850" d="m1 18 4 2v3l-4-2zm7 7 4 2v3l-4-2zm4-5 4 2v3l-4-2Z"/>
+  <path fill="#79402b" d="m5 21 4 2v3l-4-2zm6 6 3 1.5v3L11 30Z"/>
+  <path fill="#a5643d" d="m16 26 4-2v3l-4 2zm8-1 4-2v3l-4 2zm4-8 3-1.5v3L28 20Z"/>
+  <path fill="#65b335" d="m1 8 15 7v7l-4-2v-3l-4-2v5l-4-2v-4l-3-1Z"/>
+  <path fill="#39802d" d="m16 15 15-7v6l-3 1.5v3L24 21v-4l-4 2v4l-4 2Z"/>
+  <path fill="#9ee64a" d="M1 8 16 1l15 7-15 8Z"/>
+  <path fill="#bffb64" d="m1 8 7-3 4 2-4 2-3 1zm11 6 8-4 4 2-8 4Z"/>
+  <path fill="#77c639" d="m12 6 4-2 4 2-4 2zm8 4 4-2 4 2-4 2zM8 11l4-2 4 2-4 2Z"/>
+  <path fill="#89d447" d="m1 8 4 2v3l-4-2zm7 4 4 2v3l-4-2Z"/>
+  <path fill="#56a52e" d="m20 14 4-2v4l-4 2zm8-4 3-2v4l-3 2Z"/>
+</svg>
