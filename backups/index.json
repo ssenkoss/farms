@@ -1,1 +1,9 @@
-{"days":[]}
+{
+  "days": [
+    {
+      "date": "2026-12-26",
+      "farms": 39,
+      "file": "backups/farms-2026-12-26.json"
+    }
+  ]
+}
