@@ -1,0 +1,657 @@
+/* Link each farm guide to a focused view of its surroundings. */
+.open-map {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--surface);
+}
+.open-map svg {
+  color: var(--accent);
+}
+/* Map toolbar and world selection */
+#mapView {
+  --map-height: clamp(470px, 60vh, 650px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.map-toolbar,
+.map-tabs,
+.map-row,
+.map-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.map-toolbar {
+  padding: 12px 14px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.map-toolbar button,
+.map-row button,
+.map-choices button,
+.map-zoom button {
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  border-radius: 9px;
+}
+.map-toolbar button,
+.map-zoom button,
+.map-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.map-toolbar button {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 13px;
+  white-space: nowrap;
+}
+.map-toolbar [aria-pressed="true"],
+.map-toolbar button:hover,
+.map-zoom button:hover,
+.map-row button:hover,
+.map-row .map-selected,
+.map-choices button:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+.map-tip[hidden] {
+  display: none;
+}
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(265px, 28%, 340px);
+}
+.map-empty {
+  text-align: center;
+  padding: 40px 12px;
+  color: var(--muted);
+}
+
+/* A square grid with one major and four minor divisions */
+.map-viewport {
+  --map-tint: #34815c;
+  --map-axis: color-mix(in srgb, var(--map-tint) 48%, var(--line));
+  --map-minor: color-mix(in srgb, var(--map-axis) 36%, transparent);
+  --map-small: calc(var(--map-size) / 4);
+  position: relative;
+  height: var(--map-height);
+  overflow: clip;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline-offset: -3px;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--map-axis) 1px, transparent 1px),
+    linear-gradient(90deg, var(--map-axis) 1px, transparent 1px),
+    linear-gradient(var(--map-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--map-minor) 1px, transparent 1px),
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--map-tint) 28%, transparent), transparent 82%);
+  background-size:
+    var(--map-size) var(--map-size),
+    var(--map-size) var(--map-size),
+    var(--map-small) var(--map-small),
+    var(--map-small) var(--map-small),
+    cover;
+  background-position:
+    var(--map-x) var(--map-z),
+    var(--map-x) var(--map-z),
+    var(--map-x) var(--map-z),
+    var(--map-x) var(--map-z),
+    center;
+}
+.map-nether {
+  --map-tint: #9c5137;
+}
+.map-end {
+  --map-tint: #7757be;
+}
+.map-labels span,
+.map-scale,
+.map-north {
+  position: absolute;
+  pointer-events: none;
+  font:
+    600 11px/1.4 Consolas,
+    monospace;
+  color: var(--muted);
+  text-shadow: 1px 1px 1px var(--bg);
+}
+.map-labels span {
+  top: 5px;
+  left: 7px;
+  padding: 2px 4px;
+}
+.map-scale {
+  text-align: center;
+  left: 16px;
+  bottom: 14px;
+  border: 2px solid currentColor;
+  border-top: 0;
+  color: var(--text);
+  line-height: 10px;
+  padding-bottom: 4px;
+  z-index: 3;
+}
+.map-north {
+  top: 12px;
+  right: 24px;
+  color: var(--text);
+  text-align: center;
+}
+.map-north i {
+  display: block;
+  width: 18px;
+  height: 32px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(var(--red) 50%, #e1ece6 50%);
+}
+.map-zoom,
+.map-tip {
+  position: absolute;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 16px #0003;
+  z-index: 5;
+  border-radius: 12px;
+}
+.map-zoom {
+  bottom: 14px;
+  right: 14px;
+  padding: 3px;
+  display: grid;
+}
+.map-zoom button {
+  width: 40px;
+  color: var(--text);
+  padding: 0;
+}
+.map-tip {
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  max-width: min(240px, 92%);
+  max-height: 150px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  z-index: 6;
+}
+.map-choices {
+  padding: 4px;
+  pointer-events: auto;
+  overflow: auto;
+}
+.map-choices button {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  text-align: left;
+}
+
+/* Quick navigation alongside the map, then beneath it on small screens */
+.map-list {
+  height: var(--map-height);
+  overflow-y: auto;
+  padding: 8px;
+  border-left: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.map-row {
+  gap: 2px;
+}
+.map-row + .map-row {
+  margin-top: 3px;
+}
+.map-row .map-name {
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+  padding: 9px;
+  gap: 10px;
+  color: var(--text);
+  text-align: left;
+}
+.map-img {
+  width: 48px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  overflow: hidden;
+}
+.map-name span:last-child {
+  min-width: 0;
+}
+.map-name strong {
+  font-size: 14px;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.map-name small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  display: block;
+}
+.map-go {
+  width: 36px;
+  padding: 0;
+}
+@media (max-width: 790px) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map-viewport {
+    height: clamp(340px, 53vh, 470px);
+  }
+  .map-list {
+    height: auto;
+    max-height: 290px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .map-toolbar {
+    padding: 9px;
+  }
+  .map-toolbar button {
+    padding: 0 9px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .map-tabs {
+    gap: 3px;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* The map can use the whole screen without leaving the catalog. */
+.show-map .catalog {
+  padding: 24px 0 34px;
+}
+.show-map .toolbar {
+  margin-bottom: 20px;
+}
+.show-map #mapView {
+  --map-height: clamp(435px, calc(100dvh - 274px), 920px);
+}
+.show-map footer {
+  padding-top: 16px;
+}
+.map-toolbar {
+  padding: 10px 12px;
+}
+.map-tabs button b {
+  font-weight: 600;
+  opacity: 0.8;
+}
+.map-tabs button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  color: var(--accent);
+}
+.map-list {
+  padding: 0 8px 8px;
+}
+.map-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--panel);
+  padding-top: 6px;
+}
+.map-caption {
+  display: flex;
+  align-items: center;
+  padding: 12px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.map-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.map-name .map-note {
+  color: var(--gold);
+}
+.map-viewport {
+  background-color: #101922;
+  --map-tint: #2b5766;
+  --map-axis: #31434d;
+  --map-minor: #1a2934;
+}
+.map-nether {
+  background-color: #231618;
+  --map-axis: #5a3531;
+  --map-minor: #392326;
+}
+.map-terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: lighten;
+}
+.map-overworld:has(.map-terrain) {
+  --map-axis: #23333d;
+  --map-minor: #17232c;
+}
+.map-info,
+.map-north,
+.map-zoom {
+  position: absolute;
+  background: rgba(13, 20, 28, 0.92);
+  color: white;
+  z-index: 4;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px #0003;
+}
+.map-info {
+  bottom: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  pointer-events: none;
+}
+.map-position,
+.map-info .map-scale,
+.map-labels span,
+.map-north {
+  font:
+    600 12px/1.1 Consolas,
+    monospace;
+  text-shadow: none;
+  color: #edf2f7;
+  white-space: pre;
+}
+.map-labels span {
+  color: #c6adb3;
+}
+.map-info .map-scale {
+  position: static;
+  line-height: 9px;
+  font-size: 11px;
+  padding-bottom: 3px;
+}
+.map-north {
+  top: 12px;
+  left: 12px;
+  right: auto;
+  padding: 7px 10px;
+  font: 800 12px Manrope;
+}
+.map-north i {
+  margin-top: 3px;
+  background: linear-gradient(#ff7163 50%, #cbd4db 50%);
+  height: 26px;
+  width: 15px;
+}
+.map-zoom {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  padding: 3px;
+  border: 0;
+}
+.map-zoom button {
+  color: #eaf1f5;
+  width: 39px;
+  min-height: 39px;
+  height: 39px;
+}
+.map-zoom button:hover,
+.map-zoom button:focus-visible {
+  color: white;
+  background: #2e3942;
+}
+.map-eye[aria-pressed="false"] {
+  opacity: 0.6;
+  position: relative;
+}
+.map-eye[aria-pressed="false"]:after {
+  content: "";
+  position: absolute;
+  background: white;
+  width: 2px;
+  height: 25px;
+  transform: rotate(-45deg);
+}
+.map-markers .map-marker {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  --pin: #a5f06b;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  transition: none;
+}
+.map-marker.map-broken {
+  --pin: #ff7670;
+}
+.map-marker i,
+.map-marker b {
+  display: grid;
+  place-items: center;
+  border: 2px solid #142028;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  background: var(--pin);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 2px 6px #0009;
+}
+.map-marker i:before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: #172128;
+  border-radius: 50%;
+}
+.map-marker b {
+  width: 29px;
+  height: 29px;
+  font-size: 14px;
+  color: #0a1a1e;
+  font-weight: 800;
+}
+.pin-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: 176px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  visibility: hidden;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #101b22ed;
+  color: white;
+  box-shadow: 0 2px 5px #0003;
+  font:
+    750 12px/1.35 Manrope,
+    sans-serif;
+}
+.map-broken .pin-label {
+  color: #ffaaa5;
+  background: #401d20f7;
+}
+.map-marker:is(:focus-visible, :hover, .map-selected) {
+  z-index: 3;
+}
+.map-marker:is(:focus-visible, :hover, .map-selected) :is(i, b) {
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 6px #09233070,
+    0 5px 12px #0007;
+  scale: 1.18;
+}
+.map-marker.map-selected .pin-label {
+  background: var(--pin);
+  color: #08151b;
+}
+.map-marker:is(:hover, :focus) .pin-label {
+  opacity: 0;
+}
+.map-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.map-preview img {
+  width: 68px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.map-preview small {
+  display: block;
+  color: var(--muted);
+  font:
+    600 12px/1.5 Manrope,
+    sans-serif;
+}
+.map-tip {
+  max-width: min(285px, 95%);
+  padding: 8px;
+  box-shadow: 0 6px 26px #0005;
+}
+.map-drag,
+.map-drag .map-marker {
+  cursor: grabbing;
+}
+.map-drag .map-marker {
+  pointer-events: none;
+}
+body:has(#mapView.expanded) {
+  overflow: hidden;
+}
+.show-map #mapView.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  border-radius: 0;
+  border: 0;
+  --map-height: 100dvh;
+}
+.expanded .map-list,
+.expanded .map-tabs {
+  display: none;
+}
+.expanded .map-toolbar {
+  display: none;
+}
+.expanded .map-layout {
+  display: block;
+}
+.expanded .map-viewport {
+  height: 100dvh;
+}
+
+@media (max-width: 850px) {
+  .show-map .catalog {
+    padding: 16px 0 10px;
+  }
+  .show-map .toolbar {
+    margin-bottom: 12px;
+    row-gap: 10px;
+  }
+  .map-toolbar {
+    gap: 4px;
+  }
+  .map-tabs {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .map-tabs button {
+    min-height: 38px;
+    flex: auto;
+    font-size: 13px;
+    gap: 6px;
+    padding: 0 6px;
+  }
+  .map-zoom button {
+    width: 40px;
+    height: 41px;
+  }
+  .map-viewport:not(.expanded .map-viewport) {
+    height: clamp(320px, calc(100dvh - 392px), 590px);
+  }
+  .map-info {
+    left: 8px;
+    bottom: 8px;
+    gap: 9px;
+    padding: 9px;
+  }
+  .map-zoom {
+    top: 8px;
+    right: 8px;
+  }
+  .map-north {
+    left: 8px;
+    top: 8px;
+    padding: 6px 8px;
+  }
+  .pin-label {
+    font-size: 11.5px;
+    padding: 3px 6px;
+  }
+  .map-caption {
+    padding-block: 10px;
+  }
+  .map-list {
+    max-height: 47dvh;
+  }
+}
+@media (min-width: 791px) and (max-width: 850px) {
+  .map-tabs {
+    width: auto;
+  }
+}
+@media (max-width: 405px) {
+  .map-toolbar {
+    padding: 6px;
+  }
+  .map-tabs button {
+    font-size: 12px;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .map-tabs b {
+    font-size: 11px;
+  }
+}
